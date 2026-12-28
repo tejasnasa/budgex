@@ -29,8 +29,6 @@ export default async function Dashboard() {
     },
   });
 
-  console.log(data);
-
   const userData = await prisma.user.findUnique({
     where: {
       id: session.userId,

@@ -50,7 +50,6 @@ export const signup = async function (values: z.infer<typeof signupSchema>) {
 
 export const login = async (values: z.infer<typeof loginSchema>) => {
   const { email, password } = values;
-  console.log(values);
 
   try {
     const user = await prisma.user.findFirst({
