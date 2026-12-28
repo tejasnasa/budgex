@@ -1,0 +1,19 @@
+{
+  "name": "@budgex/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

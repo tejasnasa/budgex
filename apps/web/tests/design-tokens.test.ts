@@ -98,4 +98,33 @@ describe("theme tokens", () => {
     expect(globalsCss).toContain("--color-primary: var(--primary)")
     expect(globalsCss).toMatch(/@custom-variant dark/)
   })
+
+  it("defines status, accent text and twelve category tokens in both modes", () => {
+    const added = [
+      "positive",
+      "positive-foreground",
+      "warning",
+      "warning-foreground",
+      "negative",
+      "negative-foreground",
+      "accent-text",
+      ...Array.from({ length: 12 }, (_, index) => `category-${index + 1}`),
+    ]
+    const lightTokens = blockTokens(globalsCss, ":root")
+    const darkTokens = blockTokens(globalsCss, ".dark")
+
+    for (const token of added) {
+      expect(lightTokens, `light --${token}`).toContain(token)
+      expect(darkTokens, `dark --${token}`).toContain(token)
+      expect(globalsCss).toContain(`--color-${token}: var(--${token})`)
+    }
+  })
+
+  it("keeps the ui-sdk layer first and respects reduced motion", () => {
+    expect(globalsCss.trimStart().startsWith("@layer ui-sdk;")).toBe(true)
+    expect(globalsCss).toContain(".page-enter")
+    expect(globalsCss).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.page-enter[\s\S]*animation: none/
+    )
+  })
 })

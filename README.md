@@ -63,9 +63,14 @@ apps/web/           Next.js website and the only server
   components/ui/    shadcn components; the only place UI SDK is imported
   server/           environment validation, logging, error reporting, services
   scripts/          repository tooling
-  e2e/              Playwright tests
+  e2e/              Playwright tests and saved screenshots
+packages/core/      pure TypeScript for money formatting and amount parsing
 legacy/             previous version of the app, kept for reference and not part of the workspace
 ```
+
+In development, `/kitchen-sink` shows every design token and shared component in both themes. It returns 404 in production builds. Phone layout starts below 640px, tablets get the icon rail, and desktops get the full sidebar.
+
+Privacy mode is the eye button in the sidebar or phone header. It replaces every amount with a hidden marker that is also hidden from screen readers, and the choice is remembered on the device.
 
 ## Logging and errors
 

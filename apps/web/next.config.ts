@@ -12,6 +12,8 @@ loadDotenv({ path: resolve(process.cwd(), "../../.env"), quiet: true })
 // Fail at config load with a readable message instead of a confusing error later.
 parseEnv(process.env)
 
-const nextConfig: NextConfig = {}
+const nextConfig: NextConfig = {
+  transpilePackages: ["@budgex/core"],
+}
 
 export default nextConfig

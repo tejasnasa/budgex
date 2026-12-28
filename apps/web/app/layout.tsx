@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono, Instrument_Sans } from "next/font/google"
 
 import "./globals.css"
+import { PrivacyProvider } from "@/components/privacy-provider"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
@@ -44,7 +45,9 @@ export default function RootLayout({
       )}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <PrivacyProvider>{children}</PrivacyProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

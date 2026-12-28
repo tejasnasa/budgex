@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import { Button } from "@/components/ui/button"
 
 export default function Page() {
@@ -12,7 +14,7 @@ export default function Page() {
           your savings goals.
         </p>
         <div>
-          <Button>Get started</Button>
+          <Button render={<Link href="/dashboard" />}>Open demo</Button>
         </div>
       </div>
     </main>
