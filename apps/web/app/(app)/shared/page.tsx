@@ -1,15 +1,22 @@
-﻿import { RiGroupLine } from "@remixicon/react"
+﻿import { SharedClient } from "@/features/shared/shared-client"
+import { requireActiveContext } from "@/server/page-auth"
+import { getSharedOverview } from "@/server/services/sharing"
 
-import { SectionPlaceholder } from "@/components/section-placeholder"
+export default async function SharedPage() {
+  const { ctx } = await requireActiveContext()
+  const overview = await getSharedOverview(ctx)
 
-export default function Page() {
   return (
-    <SectionPlaceholder
-      title="Shared"
-      description="Split expenses with a partner, family or a trip group."
-      icon={<RiGroupLine />}
-      emptyTitle="No shared spaces yet"
-      emptyDescription="Shared workspaces arrive once the personal ledger is ready."
+    <SharedClient
+      workspaceName={overview.workspace.name}
+      homeCurrency={overview.workspace.homeCurrency}
+      canInvite={ctx.role === "OWNER"}
+      canSettle={ctx.role !== "VIEWER"}
+      members={overview.members}
+      invites={overview.invites}
+      suggestedSettlements={overview.suggestedSettlements}
+      settlements={overview.settlements}
+      activity={overview.activity}
     />
   )
 }

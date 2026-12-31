@@ -22,6 +22,17 @@ const values = z.object({
   EMAIL_FROM: z.string().optional(),
   RESEND_WEBHOOK_SECRET: z.string().optional(),
   EMAIL_OUTBOX_DIR: z.string().optional(),
+  DEEPSEEK_API_KEY: z.string().optional(),
+  DEEPSEEK_BASE_URL: z
+    .string()
+    .refine(
+      (value) => /^https?:\/\//.test(value),
+      "must start with http:// or https://"
+    )
+    .default("https://api.deepseek.com"),
+  DEEPSEEK_MODEL: z.string().default("deepseek-flash"),
+  DAILY_JOB_SECRET: z.string().optional(),
+  RECEIPTS_DIR: z.string().optional(),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),

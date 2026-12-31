@@ -1,7 +1,9 @@
-﻿import type { Metadata } from "next"
+﻿import Link from "next/link"
+import type { Metadata } from "next"
 import { RiComputerLine, RiShieldCheckLine, RiUserLine } from "@remixicon/react"
 
 import { PageHeader } from "@/components/page-header"
+import { AccountDeletionCard } from "@/features/settings/account-deletion-card"
 import {
   ProfileForm,
   SessionsList,
@@ -107,6 +109,17 @@ export default async function SettingsPage() {
           <SessionsList sessions={sessionViews} />
         </CardContent>
       </Card>
+
+      <div className="flex flex-wrap gap-3 text-sm">
+        <Link href="/settings/ai" className="border border-border px-3 py-2 hover:bg-muted">
+          AI settings
+        </Link>
+        <Link href="/onboarding" className="border border-border px-3 py-2 hover:bg-muted">
+          Workspace setup
+        </Link>
+      </div>
+
+      <AccountDeletionCard />
     </div>
   )
 }

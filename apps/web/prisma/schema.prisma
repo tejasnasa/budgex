@@ -72,10 +72,20 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  sessions            Session[]
-  accounts            Account[]
-  memberships         Member[]
-  createdTransactions Transaction[] @relation("CreatedTransactions")
+  sessions               Session[]
+  accounts               Account[]
+  memberships            Member[]
+  createdTransactions    Transaction[]           @relation("CreatedTransactions")
+  notifications          Notification[]
+  notificationPreference NotificationPreference?
+  pushDevices            PushDevice[]
+  comments               Comment[]
+  activityLogs           ActivityLog[]
+  expenseShares          ExpenseShare[]
+  settlementsPaid        Settlement[]            @relation("SettlementPayer")
+  settlementsReceived    Settlement[]            @relation("SettlementPayee")
+  aiConversations        AiConversation[]
+  aiUsages               AiUsage[]
 
   @@map("users")
 }
@@ -130,13 +140,17 @@ model Verification {
 }
 
 model Workspace {
-  id            String   @id @default(cuid())
-  name          String
-  homeCurrency  String   @default("INR") @db.Char(3)
-  timezone      String   @default("Asia/Kolkata")
-  monthStartDay Int      @default(1)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                    String    @id @default(cuid())
+  name                  String
+  homeCurrency          String    @default("INR") @db.Char(3)
+  timezone              String    @default("Asia/Kolkata")
+  monthStartDay         Int       @default(1)
+  isDemo                Boolean   @default(false)
+  onboardingCompletedAt DateTime?
+  aiEnabled             Boolean   @default(false)
+  habitsEnabled         Boolean   @default(false)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   members           Member[]
   invites           Invite[]
@@ -154,6 +168,17 @@ model Workspace {
   subscriptions     Subscription[]
   importBatches     ImportBatch[]
   rules             Rule[]
+  attachments       Attachment[]
+  netWorthSnapshots NetWorthSnapshot[]
+  aiConversations   AiConversation[]
+  aiUsages          AiUsage[]
+  aiSuggestions     AiSuggestion[]
+  notifications     Notification[]
+  idempotencyKeys   IdempotencyKey[]
+  expenseShares     ExpenseShare[]
+  settlements       Settlement[]
+  comments          Comment[]
+  activityLogs      ActivityLog[]
 
   @@map("workspaces")
 }
@@ -306,6 +331,9 @@ model Transaction {
   splits               TransactionSplit[]
   tags                 TransactionTag[]
   recurringOccurrences RecurringOccurrence[]
+  attachments          Attachment[]
+  expenseShares        ExpenseShare[]
+  comments             Comment[]
 
   @@index([workspaceId, date, id])
   @@index([workspaceId, accountId, date])
@@ -539,4 +567,258 @@ model Rule {
 
   @@index([workspaceId, priority])
   @@map("rules")
+}
+
+model Attachment {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  transactionId String
+  fileName      String
+  mimeType      String
+  sizeBytes     Int
+  storageKey    String   @unique
+  createdAt     DateTime @default(now())
+
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, transactionId])
+  @@map("attachments")
+}
+
+model ExchangeRate {
+  id        String   @id @default(cuid())
+  base      String   @db.Char(3)
+  quote     String   @db.Char(3)
+  date      DateTime @db.Date
+  rate      Decimal  @db.Decimal(18, 8)
+  source    String   @default("MANUAL")
+  createdAt DateTime @default(now())
+
+  @@unique([base, quote, date])
+  @@index([base, quote, date])
+  @@map("exchange_rates")
+}
+
+model NetWorthSnapshot {
+  id          String   @id @default(cuid())
+  workspaceId String
+  date        DateTime @db.Date
+  currency    String   @db.Char(3)
+  assets      BigInt
+  liabilities BigInt
+  netWorth    BigInt
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, date])
+  @@index([workspaceId, date])
+  @@map("net_worth_snapshots")
+}
+
+model AiConversation {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String
+  title       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  AiMessage[]
+
+  @@index([workspaceId, userId, updatedAt])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  citations      Json?
+  createdAt      DateTime @default(now())
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+model AiUsage {
+  id           String   @id @default(cuid())
+  workspaceId  String
+  userId       String
+  feature      String
+  model        String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  costMicros   Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([userId, createdAt])
+  @@map("ai_usages")
+}
+
+model AiSuggestion {
+  id          String    @id @default(cuid())
+  workspaceId String
+  feature     String
+  payload     Json
+  status      String    @default("PENDING")
+  decidedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, feature, status])
+  @@map("ai_suggestions")
+}
+
+model Notification {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  kind        String
+  title       String
+  body        String
+  link        String?
+  dedupeKey   String?
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt, createdAt])
+  @@index([workspaceId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  inAppEnabled   Boolean  @default(true)
+  emailEnabled   Boolean  @default(false)
+  pushEnabled    Boolean  @default(false)
+  dailyNudge     Boolean  @default(true)
+  billReminders  Boolean  @default(true)
+  budgetAlerts   Boolean  @default(true)
+  quietStartHour Int      @default(22)
+  quietEndHour   Int      @default(7)
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model PushDevice {
+  id        String   @id @default(cuid())
+  userId    String
+  platform  String
+  token     String   @unique
+  label     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_devices")
+}
+
+model IdempotencyKey {
+  id          String   @id @default(cuid())
+  workspaceId String
+  key         String
+  requestHash String
+  statusCode  Int
+  response    Json
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+model ExpenseShare {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  transactionId String
+  memberUserId  String
+  amount        BigInt
+  createdAt     DateTime @default(now())
+
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  memberUser  User        @relation(fields: [memberUserId], references: [id], onDelete: Cascade)
+
+  @@unique([transactionId, memberUserId])
+  @@index([workspaceId, memberUserId])
+  @@map("expense_shares")
+}
+
+model Settlement {
+  id          String   @id @default(cuid())
+  workspaceId String
+  fromUserId  String
+  toUserId    String
+  amount      BigInt
+  currency    String   @db.Char(3)
+  date        DateTime @db.Date
+  note        String?
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  fromUser  User      @relation("SettlementPayer", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser    User      @relation("SettlementPayee", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, date])
+  @@map("settlements")
+}
+
+model Comment {
+  id            String   @id @default(cuid())
+  workspaceId   String
+  transactionId String
+  authorId      String?
+  body          String
+  createdAt     DateTime @default(now())
+
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  author      User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, transactionId, createdAt])
+  @@map("comments")
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  workspaceId String
+  actorId     String?
+  entityType  String
+  entityId    String
+  action      String
+  summary     String
+  before      Json?
+  after       Json?
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  actor     User?     @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@map("activity_logs")
 }

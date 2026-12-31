@@ -62,4 +62,37 @@ export const envSpec = [
     example: ".mail",
     required: false,
   },
+  {
+    name: "DEEPSEEK_API_KEY",
+    description:
+      "DeepSeek API key for optional AI features. Leave empty to keep AI disabled.",
+    example: "sk-xxxxxxxxx",
+    required: false,
+  },
+  {
+    name: "DEEPSEEK_BASE_URL",
+    description: "OpenAI-compatible base URL for DeepSeek.",
+    example: "https://api.deepseek.com",
+    required: false,
+  },
+  {
+    name: "DEEPSEEK_MODEL",
+    description: "Model name used for DeepSeek requests.",
+    example: "deepseek-flash",
+    required: false,
+  },
+  {
+    name: "DAILY_JOB_SECRET",
+    description:
+      "Shared secret required by POST /api/jobs/daily for scheduled maintenance.",
+    example: "replace-with-a-long-random-secret",
+    required: false,
+  },
+  {
+    name: "RECEIPTS_DIR",
+    description:
+      "Private local directory for receipt attachments when external object storage is not configured.",
+    example: ".receipts",
+    required: false,
+  },
 ]

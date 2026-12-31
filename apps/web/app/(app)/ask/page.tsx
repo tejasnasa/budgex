@@ -1,15 +1,17 @@
-﻿import { RiChat3Line } from "@remixicon/react"
+﻿import { AskClient } from "@/features/ai/ask-client"
+import { getAiStatus } from "@/server/ai/services"
+import { requireActiveContext } from "@/server/page-auth"
 
-import { SectionPlaceholder } from "@/components/section-placeholder"
+export default async function AskPage() {
+  const { ctx } = await requireActiveContext()
+  const status = await getAiStatus(ctx)
 
-export default function Page() {
   return (
-    <SectionPlaceholder
-      title="Ask"
-      description="Ask questions about your spending in plain language."
-      icon={<RiChat3Line />}
-      emptyTitle="Ask is switched off"
-      emptyDescription="AI stays off until you turn it on in Settings."
+    <AskClient
+      enabled={status.enabled}
+      configured={status.configured}
+      usedToday={status.usedToday}
+      dailyLimit={status.dailyLimit}
     />
   )
 }
