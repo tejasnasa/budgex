@@ -1,15 +1,112 @@
-﻿import { RiSettings3Line } from "@remixicon/react"
+﻿import type { Metadata } from "next"
+import { RiComputerLine, RiShieldCheckLine, RiUserLine } from "@remixicon/react"
 
-import { SectionPlaceholder } from "@/components/section-placeholder"
+import { PageHeader } from "@/components/page-header"
+import {
+  ProfileForm,
+  SessionsList,
+  SignOutButton,
+  WorkspaceForm,
+  type SessionView,
+} from "@/features/settings/settings-forms"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { requireActiveContext } from "@/server/page-auth"
+import { listSessions, getProfile } from "@/server/services/profile"
+import { getWorkspace } from "@/server/services/workspaces"
 
-export default function Page() {
+export const metadata: Metadata = {
+  title: "Settings · Budgex",
+}
+
+export default async function SettingsPage() {
+  const active = await requireActiveContext()
+  const [profile, workspace, sessions] = await Promise.all([
+    getProfile(active.ctx),
+    getWorkspace(active.ctx),
+    listSessions(active.ctx),
+  ])
+
+  const sessionViews: SessionView[] = sessions.map((session) => ({
+    id: session.id,
+    ipAddress: session.ipAddress,
+    userAgent: session.userAgent,
+    createdAt: session.createdAt.toISOString(),
+    expiresAt: session.expiresAt.toISOString(),
+    current: session.id === active.sessionId,
+  }))
+
   return (
-    <SectionPlaceholder
-      title="Settings"
-      description="Profile, currency, timezone, privacy and AI preferences."
-      icon={<RiSettings3Line />}
-      emptyTitle="No settings yet"
-      emptyDescription="Settings arrive with accounts and sign-in."
-    />
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        eyebrow="Account"
+        title="Settings"
+        description="Your profile, workspace defaults and signed-in devices."
+        actions={<SignOutButton />}
+      />
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <RiUserLine aria-hidden="true" className="size-4" />
+              Profile
+            </CardTitle>
+            <CardDescription>
+              The name shown inside your workspace.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ProfileForm
+              name={profile.name}
+              email={profile.email}
+              emailVerified={profile.emailVerified}
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <RiShieldCheckLine aria-hidden="true" className="size-4" />
+              Workspace
+            </CardTitle>
+            <CardDescription>
+              Currency, timezone and how reporting months begin.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <WorkspaceForm
+              name={workspace.name}
+              homeCurrency={workspace.homeCurrency}
+              timezone={workspace.timezone}
+              monthStartDay={workspace.monthStartDay}
+              canEdit={active.ctx.role === "OWNER"}
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <RiComputerLine aria-hidden="true" className="size-4" />
+            Signed-in sessions
+          </CardTitle>
+          <CardDescription>
+            Revoke any device you do not recognize. Changing your password also
+            signs out other devices.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SessionsList sessions={sessionViews} />
+        </CardContent>
+      </Card>
+    </div>
   )
 }

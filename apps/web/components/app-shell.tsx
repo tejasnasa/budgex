@@ -2,16 +2,19 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   RiAddLine,
   RiEyeLine,
   RiEyeOffLine,
+  RiLogoutBoxRLine,
   RiMoreLine,
   RiSidebarFoldLine,
   RiSidebarUnfoldLine,
 } from "@remixicon/react"
 import { cn } from "cn"
+
+import { authClient } from "@/lib/auth-client"
 
 import { AmountInput } from "@/components/amount-input"
 import { BrandMark, BrandWordmark } from "@/components/brand"
@@ -126,7 +129,26 @@ function SidebarAction({
   )
 }
 
-function AppShell({ children }: { children: React.ReactNode }) {
+interface AppShellUser {
+  name: string
+  email: string
+}
+
+function userInitials(name: string, email: string): string {
+  const source = name.trim() || email.trim()
+  const parts = source.split(/[\s@._-]+/).filter(Boolean)
+  const letters = parts.slice(0, 2).map((part) => part[0] ?? "")
+  return (letters.join("") || "B").toUpperCase()
+}
+
+function AppShell({
+  children,
+  user,
+}: {
+  children: React.ReactNode
+  user: AppShellUser
+}) {
+  const router = useRouter()
   const pathname = usePathname() ?? ""
   const { hidden, toggle } = usePrivacy()
   const [collapsed, setCollapsed] = React.useState(false)
@@ -142,6 +164,12 @@ function AppShell({ children }: { children: React.ReactNode }) {
   )
   const privacyLabel = hidden ? "Show amounts" : "Hide amounts"
   const privacyIcon = hidden ? <RiEyeOffLine /> : <RiEyeLine />
+
+  async function handleSignOut() {
+    await authClient.signOut()
+    router.push("/login")
+    router.refresh()
+  }
 
   return (
     <div className="flex min-h-svh">
@@ -213,6 +241,41 @@ function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="flex shrink-0 flex-col gap-1 border-t-[3px] border-double border-sidebar-foreground/25 p-2">
+          <Link
+            href="/settings"
+            title="Profile and settings"
+            aria-current={isActive(pathname, "/settings") ? "page" : undefined}
+            className={cn(
+              "flex items-center gap-3 rounded-[2px] px-1.5 py-1.5 outline-none hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring",
+              isActive(pathname, "/settings") && "bg-sidebar-accent"
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center border border-sidebar-border bg-sidebar-primary text-[0.65rem] font-semibold text-sidebar-primary-foreground"
+            >
+              {userInitials(user.name, user.email)}
+            </span>
+            <span
+              className={cn(
+                "min-w-0",
+                compact ? "sr-only" : "sm:sr-only lg:not-sr-only"
+              )}
+            >
+              <span className="block truncate text-sm font-medium">
+                {user.name}
+              </span>
+              <span className="block truncate font-mono text-[0.58rem] text-sidebar-foreground/70">
+                {user.email}
+              </span>
+            </span>
+          </Link>
+          <SidebarAction
+            label="Sign out"
+            icon={<RiLogoutBoxRLine />}
+            compact={compact}
+            onClick={handleSignOut}
+          />
           <SidebarAction
             label={privacyLabel}
             icon={privacyIcon}

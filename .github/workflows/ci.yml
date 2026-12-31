@@ -30,6 +30,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://budgex:budgex@localhost:5432/budgex
       SESSION_SECRET: ci-only-session-secret-with-more-than-32-characters
+      BETTER_AUTH_URL: http://localhost:3000
       LOG_LEVEL: info
       TURBO_TELEMETRY_DISABLED: "1"
     steps:

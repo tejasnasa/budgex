@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
+import { AUTH_FILE } from "./helpers"
+
 const SECTIONS = [
   ["Dashboard", "/dashboard"],
   ["Transactions", "/transactions"],
@@ -16,13 +18,18 @@ const SECTIONS = [
   ["Settings", "/settings"],
 ] as const
 
+test.use({ storageState: AUTH_FILE })
+
 test.describe("desktop shell", () => {
   test.use({ viewport: { width: 1280, height: 900 } })
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/dashboard")
+  })
 
   test("every section is reachable with the keyboard alone", async ({
     page,
   }) => {
-    await page.goto("/dashboard")
     const nav = page.getByRole("navigation", { name: "Main" })
 
     for (const [label, href] of SECTIONS) {
@@ -44,7 +51,6 @@ test.describe("desktop shell", () => {
   })
 
   test("the sidebar collapses and expands", async ({ page }) => {
-    await page.goto("/dashboard")
     const aside = page.getByRole("complementary", { name: "Sections" })
 
     const width = async () => (await aside.boundingBox())?.width ?? 0
@@ -80,8 +86,11 @@ test.describe("desktop shell", () => {
 test.describe("phone shell", () => {
   test.use({ viewport: { width: 360, height: 800 } })
 
-  test("the bottom bar covers navigation and quick add", async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
     await page.goto("/dashboard")
+  })
+
+  test("the bottom bar covers navigation and quick add", async ({ page }) => {
     const bar = page.getByRole("navigation", { name: "Primary" })
 
     await bar.getByRole("link", { name: "Transactions" }).click()
@@ -167,6 +176,7 @@ test.describe("screens, themes and accessibility", () => {
         const context = await browser.newContext({
           viewport: { width, height: width < 640 ? 800 : 1000 },
           colorScheme: theme,
+          storageState: AUTH_FILE,
         })
         const page = await context.newPage()
 
@@ -194,6 +204,7 @@ test.describe("screens, themes and accessibility", () => {
         const context = await browser.newContext({
           viewport: { width, height: width < 640 ? 800 : 1000 },
           colorScheme: theme,
+          storageState: AUTH_FILE,
         })
         const page = await context.newPage()
 

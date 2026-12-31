@@ -8,12 +8,15 @@ node_modules/
 out/
 dist/
 build/
+apps/web/generated/
+.mail/
 
 # tests
 coverage/
 playwright-report/
 test-results/
 blob-report/
+apps/web/e2e/.auth/
 
 # env
 .env

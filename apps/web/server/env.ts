@@ -11,6 +11,17 @@ const values = z.object({
     ),
   SESSION_SECRET: z.string().min(32, "must be at least 32 characters long"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  BETTER_AUTH_URL: z
+    .string()
+    .refine(
+      (value) => /^https?:\/\//.test(value),
+      "must start with http:// or https://"
+    )
+    .optional(),
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
+  RESEND_WEBHOOK_SECRET: z.string().optional(),
+  EMAIL_OUTBOX_DIR: z.string().optional(),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),

@@ -1,0 +1,351 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MemberRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum FinancialAccountType {
+  CASH
+  BANK
+  SAVINGS
+  CREDIT_CARD
+  WALLET
+  INVESTMENT
+  LOAN
+  OTHER
+}
+
+enum CategoryKind {
+  EXPENSE
+  INCOME
+}
+
+enum TransactionType {
+  EXPENSE
+  INCOME
+  TRANSFER
+  ADJUSTMENT
+}
+
+enum TransactionStatus {
+  PENDING
+  POSTED
+}
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions            Session[]
+  accounts            Account[]
+  memberships         Member[]
+  createdTransactions Transaction[] @relation("CreatedTransactions")
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("auth_accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model Workspace {
+  id            String   @id @default(cuid())
+  name          String
+  homeCurrency  String   @default("INR") @db.Char(3)
+  timezone      String   @default("Asia/Kolkata")
+  monthStartDay Int      @default(1)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  members           Member[]
+  invites           Invite[]
+  financialAccounts FinancialAccount[]
+  categoryGroups    CategoryGroup[]
+  categories        Category[]
+  transactions      Transaction[]
+  budgets           Budget[]
+  payees            Payee[]
+  tags              Tag[]
+  savedViews        SavedView[]
+
+  @@map("workspaces")
+}
+
+model Member {
+  id          String     @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        MemberRole @default(OWNER)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("members")
+}
+
+model Invite {
+  id          String     @id @default(cuid())
+  workspaceId String
+  email       String
+  role        MemberRole @default(VIEWER)
+  tokenHash   String     @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime   @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, email])
+  @@map("invites")
+}
+
+model FinancialAccount {
+  id             String               @id @default(cuid())
+  workspaceId    String
+  name           String
+  type           FinancialAccountType
+  currency       String               @db.Char(3)
+  openingBalance BigInt               @default(0)
+  archivedAt     DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId, archivedAt])
+  @@map("financial_accounts")
+}
+
+model CategoryGroup {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace  Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  categories Category[]
+
+  @@unique([workspaceId, name])
+  @@map("category_groups")
+}
+
+model Category {
+  id          String       @id @default(cuid())
+  workspaceId String
+  groupId     String?
+  name        String
+  kind        CategoryKind
+  icon        String?
+  color       String?
+  archivedAt  DateTime?
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  workspace Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  group     CategoryGroup?     @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  splits    TransactionSplit[]
+  budgets   Budget[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId, archivedAt])
+  @@map("categories")
+}
+
+model Payee {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([workspaceId, name])
+  @@map("payees")
+}
+
+model Tag {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace    Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transactions TransactionTag[]
+
+  @@unique([workspaceId, name])
+  @@map("tags")
+}
+
+model Transaction {
+  id          String            @id @default(cuid())
+  workspaceId String
+  accountId   String
+  type        TransactionType
+  amount      BigInt
+  currency    String            @db.Char(3)
+  homeAmount  BigInt
+  fxRate      Decimal?          @db.Decimal(18, 8)
+  date        DateTime          @db.Date
+  payeeId     String?
+  note        String?
+  status      TransactionStatus @default(POSTED)
+  transferId  String?
+  recurringId String?
+  importId    String?
+  createdById String?
+  deletedAt   DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  workspace Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  account   FinancialAccount   @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  payee     Payee?             @relation(fields: [payeeId], references: [id], onDelete: SetNull)
+  createdBy User?              @relation("CreatedTransactions", fields: [createdById], references: [id], onDelete: SetNull)
+  splits    TransactionSplit[]
+  tags      TransactionTag[]
+
+  @@index([workspaceId, date, id])
+  @@index([workspaceId, accountId, date])
+  @@index([workspaceId, deletedAt])
+  @@index([workspaceId, transferId])
+  @@map("transactions")
+}
+
+model TransactionSplit {
+  id            String   @id @default(cuid())
+  transactionId String
+  categoryId    String
+  amount        BigInt
+  createdAt     DateTime @default(now())
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([transactionId])
+  @@index([categoryId])
+  @@map("transaction_splits")
+}
+
+model TransactionTag {
+  transactionId String
+  tagId         String
+  createdAt     DateTime @default(now())
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  tag         Tag         @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([transactionId, tagId])
+  @@map("transaction_tags")
+}
+
+model Budget {
+  id          String   @id @default(cuid())
+  workspaceId String
+  categoryId  String
+  month       DateTime @db.Date
+  limit       BigInt
+  rollover    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  category  Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, month])
+  @@index([workspaceId, month])
+  @@map("budgets")
+}
+
+model SavedView {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  filters     Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, name])
+  @@map("saved_views")
+}
+
+model EmailSuppression {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@map("email_suppressions")
+}

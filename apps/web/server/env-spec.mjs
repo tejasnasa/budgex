@@ -27,4 +27,39 @@ export const envSpec = [
     example: "info",
     required: false,
   },
+  {
+    name: "BETTER_AUTH_URL",
+    description:
+      "Public URL of the web app, used for auth callbacks and links in email. Defaults to http://localhost:3000.",
+    example: "http://localhost:3000",
+    required: false,
+  },
+  {
+    name: "RESEND_API_KEY",
+    description:
+      "Resend API key for transactional email. Without it, development writes messages to EMAIL_OUTBOX_DIR and production refuses to send.",
+    example: "re_xxxxxxxxx",
+    required: false,
+  },
+  {
+    name: "EMAIL_FROM",
+    description:
+      "Verified sender for transactional email, for example Budgex <hello@yourdomain.com>.",
+    example: "Budgex <hello@example.com>",
+    required: false,
+  },
+  {
+    name: "RESEND_WEBHOOK_SECRET",
+    description:
+      "Signing secret for the Resend webhook that records bounces and complaints.",
+    example: "whsec_xxxxxxxxx",
+    required: false,
+  },
+  {
+    name: "EMAIL_OUTBOX_DIR",
+    description:
+      "Folder where development emails are written when RESEND_API_KEY is absent.",
+    example: ".mail",
+    required: false,
+  },
 ]
