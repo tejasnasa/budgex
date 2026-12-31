@@ -152,6 +152,8 @@ model Workspace {
   recurringRules    RecurringRule[]
   debts             Debt[]
   subscriptions     Subscription[]
+  importBatches     ImportBatch[]
+  rules             Rule[]
 
   @@map("workspaces")
 }
@@ -501,4 +503,40 @@ model Subscription {
   @@unique([workspaceId, payeeName, currency])
   @@index([workspaceId, active])
   @@map("subscriptions")
+}
+
+model ImportBatch {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  fileName     String
+  fileHash     String
+  accountId    String
+  totalRows    Int       @default(0)
+  importedRows Int       @default(0)
+  skippedRows  Int       @default(0)
+  undoneAt     DateTime?
+  createdAt    DateTime  @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, fileHash])
+  @@index([workspaceId, createdAt])
+  @@map("import_batches")
+}
+
+model Rule {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  priority    Int      @default(100)
+  active      Boolean  @default(true)
+  conditions  Json
+  actions     Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, priority])
+  @@map("rules")
 }
