@@ -13,8 +13,6 @@ export interface SettingsFormState {
   fields?: Record<string, string>
 }
 
-export const initialSettingsState: SettingsFormState = { status: "idle" }
-
 function failure(error: unknown): SettingsFormState {
   if (error instanceof AppError) {
     return {

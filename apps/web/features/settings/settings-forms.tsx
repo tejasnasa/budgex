@@ -10,11 +10,13 @@ import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
 
 import {
-  initialSettingsState,
   revokeSessionAction,
   updateProfileAction,
   updateWorkspaceAction,
+  type SettingsFormState,
 } from "./actions"
+
+const initialSettingsState: SettingsFormState = { status: "idle" }
 
 function Feedback({
   status,

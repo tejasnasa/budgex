@@ -11,8 +11,6 @@ export interface SignUpState {
   values?: { name: string; email: string }
 }
 
-export const initialSignUpState: SignUpState = { status: "idle" }
-
 export async function signUpAction(
   _previous: SignUpState,
   formData: FormData

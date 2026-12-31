@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-import { initialSignUpState, signUpAction } from "./actions"
+import { signUpAction, type SignUpState } from "./actions"
+
+const initialSignUpState: SignUpState = { status: "idle" }
 
 function SignUpForm() {
   const [state, formAction, pending] = useActionState(
