@@ -13,26 +13,30 @@ interface StatCardProps {
 
 function StatCard({ title, value, hint, icon, className }: StatCardProps) {
   return (
-    <Card className={cn("gap-2", className)}>
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
+    <Card
+      className={cn("gap-0 border-t-2 border-t-foreground", className)}
+    >
+      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+        <CardTitle className="font-mono text-[0.62rem] font-medium tracking-[0.16em] text-muted-foreground uppercase">
           {title}
         </CardTitle>
         {icon ? (
           <span
             aria-hidden="true"
-            className="text-muted-foreground [&_svg]:size-4"
+            className="flex size-6 shrink-0 items-center justify-center rounded-[2px] border border-border bg-secondary/60 text-muted-foreground [&_svg]:size-3.5"
           >
             {icon}
           </span>
         ) : null}
       </CardHeader>
-      <CardContent className="flex flex-col gap-1">
-        <div className="font-mono text-3xl font-medium tracking-tight tabular-nums">
+      <CardContent className="flex flex-col gap-1 pt-3">
+        <div className="font-mono text-[1.6rem] leading-none font-medium tracking-[-0.03em] tabular-nums sm:text-[1.75rem]">
           {value}
         </div>
         {hint ? (
-          <div className="text-xs text-muted-foreground">{hint}</div>
+          <div className="text-xs leading-relaxed text-muted-foreground">
+            {hint}
+          </div>
         ) : null}
       </CardContent>
     </Card>

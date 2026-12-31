@@ -163,19 +163,23 @@ test.describe("screens, themes and accessibility", () => {
     test(`dashboard and transactions pass axe in ${theme} theme`, async ({
       browser,
     }) => {
-      const context = await browser.newContext({
-        viewport: { width: 360, height: 800 },
-        colorScheme: theme,
-      })
-      const page = await context.newPage()
+      for (const width of [360, 1440]) {
+        const context = await browser.newContext({
+          viewport: { width, height: width < 640 ? 800 : 1000 },
+          colorScheme: theme,
+        })
+        const page = await context.newPage()
 
-      for (const href of ["/dashboard", "/transactions"]) {
-        await page.goto(href, { waitUntil: "networkidle" })
-        const results = await new AxeBuilder({ page }).analyze()
-        expect(results.violations, `${href} in ${theme}`).toEqual([])
+        for (const href of ["/dashboard", "/transactions"]) {
+          await page.goto(href, { waitUntil: "networkidle" })
+          const results = await new AxeBuilder({ page }).analyze()
+          expect(results.violations, `${href} in ${theme} at ${width}px`).toEqual(
+            []
+          )
+        }
+
+        await context.close()
       }
-
-      await context.close()
     })
   }
 
@@ -194,13 +198,23 @@ test.describe("screens, themes and accessibility", () => {
         const page = await context.newPage()
 
         for (const name of ["dashboard", "transactions"]) {
+          const baseHeight = width < 640 ? 800 : 1000
+          await page.setViewportSize({ width, height: baseHeight })
           await page.goto(`/${name}`, { waitUntil: "networkidle" })
           if (theme === "dark") {
             await expect(page.locator("html")).toHaveClass(/dark/)
           }
+          // Grow the viewport to the page height so fixed bars sit at the
+          // bottom of full-page captures instead of across the content.
+          const height = await page.evaluate(
+            () => document.documentElement.scrollHeight
+          )
+          await page.setViewportSize({
+            width,
+            height: Math.max(baseHeight, height),
+          })
           await page.screenshot({
             path: `e2e/screenshots/${name}-${width}-${theme}.png`,
-            fullPage: true,
           })
         }
 

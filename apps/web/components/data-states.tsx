@@ -3,6 +3,7 @@
 import type * as React from "react"
 import { RiErrorWarningLine, RiRefreshLine } from "@remixicon/react"
 
+import { Stamp, type StampTone } from "@/components/stamp"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -35,7 +36,7 @@ function LoadingState({
           className="flex items-center justify-between gap-4 border-b pb-3 last:border-0 last:pb-0"
         >
           <div className="flex items-center gap-3">
-            <Skeleton className="size-9 rounded-lg" />
+            <Skeleton className="size-9 rounded-[2px]" />
             <div className="flex flex-col gap-1.5">
               <Skeleton className="h-3.5 w-32" />
               <Skeleton className="h-3 w-20" />
@@ -50,12 +51,16 @@ function LoadingState({
 
 function EmptyState({
   icon,
+  stamp,
+  stampTone = "muted",
   title,
   description,
   action,
   className,
 }: {
   icon?: React.ReactNode
+  stamp?: string
+  stampTone?: StampTone
   title: string
   description?: string
   action?: React.ReactNode
@@ -65,6 +70,11 @@ function EmptyState({
     <Empty className={className}>
       <EmptyHeader>
         {icon ? <EmptyMedia variant="icon">{icon}</EmptyMedia> : null}
+        {stamp ? (
+          <Stamp tone={stampTone} rotate="left" className="mb-1">
+            {stamp}
+          </Stamp>
+        ) : null}
         <EmptyTitle>{title}</EmptyTitle>
         {description ? (
           <EmptyDescription>{description}</EmptyDescription>

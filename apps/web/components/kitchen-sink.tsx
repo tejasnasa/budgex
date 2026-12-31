@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/data-states"
 import { Money } from "@/components/money"
 import { ProgressBar } from "@/components/progress-bar"
 import { ResponsiveDialog } from "@/components/responsive-dialog"
+import { Stamp } from "@/components/stamp"
 import { StatCard } from "@/components/stat-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -56,7 +57,7 @@ function Swatch({ token }: { token: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div
-        className="h-12 rounded-lg ring-1 ring-foreground/10"
+        className="h-12 rounded-[2px] border border-border"
         style={{ backgroundColor: `var(--${token})` }}
       />
       <span className="font-mono text-[0.7rem] text-muted-foreground">
@@ -72,17 +73,43 @@ function KitchenSink() {
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <p className="text-xs font-medium tracking-wide text-accent-text uppercase">
-          Development only
+      <header className="flex flex-col gap-2">
+        <p className="font-mono text-[0.65rem] font-medium tracking-[0.22em] text-accent-text uppercase">
+          Development only · Ledger system
         </p>
-        <h1 className="font-heading text-3xl font-medium tracking-tight">
+        <h1 className="font-display text-4xl leading-none tracking-tight sm:text-5xl">
           Kitchen sink
         </h1>
         <p className="text-sm text-muted-foreground">
           Every token and shared piece on one page. Not available in production.
         </p>
+        <div aria-hidden="true" className="flex flex-col gap-[3px]">
+          <div className="h-[2px] w-full bg-foreground/80" />
+          <div className="h-px w-full bg-foreground/40" />
+        </div>
       </header>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Rubber stamps</CardTitle>
+          <CardDescription>
+            Status marks, pressed slightly off square until they matter.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-4">
+          <Stamp tone="positive">On track</Stamp>
+          <Stamp tone="warning" rotate="right">
+            Nearly full
+          </Stamp>
+          <Stamp tone="negative">Over limit</Stamp>
+          <Stamp tone="primary" rotate="none">
+            Posted
+          </Stamp>
+          <Stamp tone="muted" rotate="left">
+            Sample data
+          </Stamp>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -130,7 +157,7 @@ function KitchenSink() {
                 size="lg"
               />
               <div
-                className="h-2 w-12 rounded-full"
+                className="h-2 w-12 rounded-[1px]"
                 style={{ backgroundColor: `var(--category-${index + 1})` }}
               />
               <span className="font-mono text-[0.7rem] text-muted-foreground">

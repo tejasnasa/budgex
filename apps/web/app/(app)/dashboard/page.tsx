@@ -10,6 +10,7 @@ import { CategoryIcon } from "@/components/category-icon"
 import { Money } from "@/components/money"
 import { PageHeader } from "@/components/page-header"
 import { ProgressBar, type ProgressTone } from "@/components/progress-bar"
+import { Stamp } from "@/components/stamp"
 import { StatCard } from "@/components/stat-card"
 import { Button } from "@/components/ui/button"
 import {
@@ -50,12 +51,18 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Monthly statement · December 2026"
         title="Dashboard"
         description="Monday, 28 December · all amounts in INR"
         actions={
-          <Button variant="outline" render={<Link href="/transactions" />}>
-            View transactions
-          </Button>
+          <>
+            <Stamp tone="muted" rotate="right">
+              Sample data
+            </Stamp>
+            <Button variant="outline" render={<Link href="/transactions" />}>
+              View transactions
+            </Button>
+          </>
         }
       />
 
@@ -63,17 +70,61 @@ export default function DashboardPage() {
         aria-label="Monthly summary"
         className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
       >
-        <Card className="gap-3 md:col-span-2">
-          <CardHeader>
-            <CardDescription className="text-xs font-medium tracking-wide uppercase">
+        <Card className="relative gap-0 overflow-hidden border-t-2 border-t-foreground md:col-span-2 lg:row-span-2">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-5 w-px bg-accent-text/35"
+          />
+          <CardHeader className="flex flex-row items-center justify-between gap-3 border-b-0 pr-5 pb-0 pl-10">
+            <CardDescription className="font-mono text-[0.65rem] font-medium tracking-[0.2em] uppercase">
               Safe to spend
             </CardDescription>
-            <CardTitle className="font-mono text-4xl font-medium tracking-tight tabular-nums sm:text-5xl">
-              <Money amountMinor={safeToSpend} currency={SAMPLE_CURRENCY} />
-            </CardTitle>
+            <Stamp tone="positive" rotate="right">
+              On track
+            </Stamp>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            Income minus spending and money kept back for upcoming bills.
+          <CardContent className="flex flex-1 flex-col gap-4 pt-4 pr-5 pl-10">
+            <div className="inline-block max-w-full">
+              <div className="font-mono text-[2.35rem] leading-none font-medium tracking-[-0.04em] whitespace-nowrap tabular-nums sm:text-6xl">
+                <Money amountMinor={safeToSpend} currency={SAMPLE_CURRENCY} />
+              </div>
+              <div aria-hidden="true" className="mt-3 flex flex-col gap-[3px]">
+                <div className="h-[3px] w-full bg-foreground" />
+                <div className="h-px w-full bg-foreground" />
+              </div>
+            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Income minus spending and money kept back for upcoming bills.
+            </p>
+            <dl className="mt-auto grid grid-cols-1 gap-2 border-t border-border pt-3 font-mono text-xs sm:grid-cols-3 sm:gap-3">
+              <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
+                <dt className="text-[0.58rem] tracking-[0.16em] text-muted-foreground uppercase">
+                  Income
+                </dt>
+                <dd className="font-medium">
+                  <Money amountMinor={income} currency={SAMPLE_CURRENCY} />
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
+                <dt className="text-[0.58rem] tracking-[0.16em] text-muted-foreground uppercase">
+                  Spent
+                </dt>
+                <dd className="font-medium">
+                  <Money amountMinor={spending} currency={SAMPLE_CURRENCY} />
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
+                <dt className="text-[0.58rem] tracking-[0.16em] text-muted-foreground uppercase">
+                  Held back
+                </dt>
+                <dd className="font-medium">
+                  <Money
+                    amountMinor={PLANNED_RESERVE_MINOR}
+                    currency={SAMPLE_CURRENCY}
+                  />
+                </dd>
+              </div>
+            </dl>
           </CardContent>
         </Card>
 
@@ -100,7 +151,6 @@ export default function DashboardPage() {
           value={<Money amountMinor={balance} currency={SAMPLE_CURRENCY} />}
           hint="3 accounts including one card"
           icon={<RiWallet3Line />}
-          className="md:col-span-1 lg:col-span-3"
         />
       </section>
 
@@ -118,7 +168,7 @@ export default function DashboardPage() {
               const spent = spentByCategoryMinor(TRANSACTIONS, budget.category)
               const percent = (spent / budget.limitMinor) * 100
               return (
-                <div key={budget.category} className="flex items-start gap-3">
+                <div key={budget.category} className="flex items-center gap-3">
                   <CategoryIcon
                     icon={category.icon}
                     color={category.color}
@@ -150,11 +200,11 @@ export default function DashboardPage() {
             <CardTitle>Accounts</CardTitle>
             <CardDescription>Balances as of today.</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-3">
+          <CardContent className="flex flex-1 flex-col">
             {ACCOUNTS.map((account) => (
               <div
                 key={account.id}
-                className="flex items-center justify-between gap-3 border-b pb-3 last:border-0 last:pb-0"
+                className="flex items-center justify-between gap-3 border-b border-border py-3 first:pt-0 last:border-b-0"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <CategoryIcon
@@ -166,7 +216,7 @@ export default function DashboardPage() {
                     <div className="truncate text-sm font-medium">
                       {account.name}
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="font-mono text-[0.58rem] tracking-[0.14em] text-muted-foreground uppercase">
                       {account.kind}
                     </div>
                   </div>
@@ -178,6 +228,16 @@ export default function DashboardPage() {
                 />
               </div>
             ))}
+            <div className="mt-auto flex items-center justify-between gap-3 border-t-2 border-foreground/80 pt-3">
+              <span className="font-mono text-[0.62rem] tracking-[0.18em] text-muted-foreground uppercase">
+                Total
+              </span>
+              <Money
+                amountMinor={balance}
+                currency={SAMPLE_CURRENCY}
+                className="inline-block shrink-0 border-b-4 border-double border-foreground pb-0.5 text-sm font-semibold"
+              />
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -204,7 +264,7 @@ export default function DashboardPage() {
             return (
               <div
                 key={transaction.id}
-                className="flex items-center justify-between gap-3 border-b py-3 first:pt-0 last:border-0 last:pb-0"
+                className="flex items-center justify-between gap-3 border-b border-border py-3 first:pt-0 last:border-0 last:pb-0"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <CategoryIcon

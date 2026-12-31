@@ -4,10 +4,10 @@ import {
   RiBriefcaseLine,
   RiBusLine,
   RiGiftLine,
+  RiHandCoinLine,
   RiHeartPulseLine,
   RiHome4Line,
   RiMovie2Line,
-  RiHandCoinLine,
   RiPlaneLine,
   RiPriceTag3Line,
   RiReceiptLine,
@@ -66,13 +66,14 @@ function CategoryIcon({
       aria-hidden={label ? undefined : "true"}
       data-slot="category-icon"
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-lg",
+        "inline-flex shrink-0 items-center justify-center rounded-[2px] border",
         SIZES[size],
         className
       )}
       style={{
         color: colorVar,
-        backgroundColor: `color-mix(in oklch, ${colorVar} 14%, transparent)`,
+        backgroundColor: `color-mix(in oklch, ${colorVar} 11%, var(--card))`,
+        borderColor: `color-mix(in oklch, ${colorVar} 45%, var(--card))`,
       }}
     >
       <Icon aria-hidden="true" />

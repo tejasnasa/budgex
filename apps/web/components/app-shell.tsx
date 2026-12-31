@@ -26,26 +26,47 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer"
 import { Label } from "@/components/ui/label"
-import { MOBILE_BAR_PATHS, NAV_ITEMS, type NavItem } from "@/lib/navigation"
+import {
+  MOBILE_BAR_PATHS,
+  NAV_GROUPS,
+  NAV_ITEMS,
+  type NavItem,
+} from "@/lib/navigation"
 
 function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+function BrandMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-8 shrink-0 items-center justify-center rounded-[2px] border border-sidebar-foreground bg-sidebar-primary font-display text-lg leading-none text-sidebar-primary-foreground"
+    >
+      B
+    </span>
+  )
 }
 
 function BrandLink({ compact = false }: { compact?: boolean }) {
   return (
     <Link
       href="/dashboard"
-      className="flex h-12 items-center gap-2.5 rounded-lg px-2 text-base font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-12 items-center gap-2.5 rounded-[2px] px-2 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
     >
+      <BrandMark />
       <span
-        aria-hidden="true"
-        className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary font-heading text-sm font-semibold text-sidebar-primary-foreground"
+        className={cn(
+          "flex min-w-0 flex-col leading-none",
+          compact ? "sr-only" : "sm:sr-only lg:not-sr-only"
+        )}
       >
-        B
-      </span>
-      <span className={cn(compact ? "sr-only" : "sm:sr-only lg:not-sr-only")}>
-        Budgex
+        <span className="font-display text-[1.45rem] tracking-tight">
+          Budgex
+        </span>
+        <span className="mt-1 font-mono text-[0.5rem] font-medium tracking-[0.22em] text-sidebar-foreground/80 uppercase">
+          Personal ledger
+        </span>
       </span>
     </Link>
   )
@@ -55,12 +76,10 @@ function NavLink({
   item,
   pathname,
   compact,
-  onNavigate,
 }: {
   item: NavItem
   pathname: string
   compact: boolean
-  onNavigate?: () => void
 }) {
   const Icon = item.icon
   const active = isActive(pathname, item.href)
@@ -70,11 +89,10 @@ function NavLink({
       href={item.href}
       aria-current={active ? "page" : undefined}
       title={item.label}
-      onClick={onNavigate}
       className={cn(
-        "flex h-9 items-center gap-3 rounded-lg px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "relative flex h-9 items-center gap-3 rounded-[2px] px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring",
         active
-          ? "bg-sidebar-accent text-sidebar-accent-foreground"
+          ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:bg-accent-text"
           : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
       )}
     >
@@ -96,25 +114,19 @@ function SidebarAction({
   icon,
   compact,
   onClick,
-  controls,
-  expanded,
 }: {
   label: string
   icon: React.ReactNode
   compact: boolean
   onClick: () => void
-  controls?: string
-  expanded?: boolean
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      aria-controls={controls}
-      aria-expanded={expanded}
       title={label}
-      className="flex h-9 items-center gap-3 rounded-lg px-3.5 text-sm font-medium text-sidebar-foreground/75 transition-colors outline-none hover:bg-sidebar-accent/60 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-9 items-center gap-3 rounded-[2px] px-3.5 text-sm font-medium text-sidebar-foreground/75 transition-colors outline-none hover:bg-sidebar-accent/60 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring"
     >
       <span
         aria-hidden="true"
@@ -145,8 +157,8 @@ function AppShell({ children }: { children: React.ReactNode }) {
   )
   const compact = collapsed
 
-  const mobileItems = MOBILE_BAR_PATHS.map((href) =>
-    NAV_ITEMS.find((item) => item.href === href)!
+  const mobileItems = MOBILE_BAR_PATHS.map(
+    (href) => NAV_ITEMS.find((item) => item.href === href)!
   )
   const privacyLabel = hidden ? "Show amounts" : "Hide amounts"
   const privacyIcon = hidden ? <RiEyeOffLine /> : <RiEyeLine />
@@ -155,7 +167,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-svh">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:rounded-lg focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:ring-2 focus:ring-ring"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:rounded-[2px] focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:ring-2 focus:ring-ring"
       >
         Skip to content
       </a>
@@ -167,13 +179,17 @@ function AppShell({ children }: { children: React.ReactNode }) {
           compact ? "w-16" : "w-16 lg:w-60"
         )}
       >
-        <div className="flex h-14 items-center px-2">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-1 w-px bg-sidebar-border/70"
+        />
+        <div className="flex h-16 shrink-0 items-center border-b border-sidebar-border px-2">
           <BrandLink compact={compact} />
         </div>
 
         <nav
           aria-label="Main"
-          className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 py-2"
+          className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2 py-3"
         >
           <Button
             type="button"
@@ -192,17 +208,31 @@ function AppShell({ children }: { children: React.ReactNode }) {
               Add transaction
             </span>
           </Button>
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.href}
-              item={item}
-              pathname={pathname}
-              compact={compact}
-            />
+
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="flex flex-col gap-1">
+              <div
+                className={cn(
+                  compact ? "sr-only" : "sm:sr-only lg:not-sr-only"
+                )}
+              >
+                <span className="block px-3.5 pt-2 pb-1 font-mono text-[0.55rem] font-medium tracking-[0.22em] text-sidebar-foreground/75 uppercase">
+                  {group.label}
+                </span>
+              </div>
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.href}
+                  item={item}
+                  pathname={pathname}
+                  compact={compact}
+                />
+              ))}
+            </div>
           ))}
         </nav>
 
-        <div className="flex flex-col gap-1 border-t border-sidebar-border p-2">
+        <div className="flex shrink-0 flex-col gap-1 border-t-[3px] border-double border-sidebar-foreground/25 p-2">
           <SidebarAction
             label={privacyLabel}
             icon={privacyIcon}
@@ -231,18 +261,20 @@ function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background/90 px-4 supports-backdrop-filter:backdrop-blur sm:hidden">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b-2 border-foreground/80 bg-background/95 px-4 sm:hidden">
           <Link
             href="/dashboard"
-            className="flex items-center gap-2 rounded-lg text-base font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex items-center gap-2.5 rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span
-              aria-hidden="true"
-              className="flex size-7 items-center justify-center rounded-lg bg-primary font-heading text-sm font-semibold text-primary-foreground"
-            >
-              B
+            <BrandMark />
+            <span className="flex flex-col leading-none">
+              <span className="font-display text-[1.45rem] tracking-tight">
+                Budgex
+              </span>
+              <span className="mt-1 font-mono text-[0.5rem] font-medium tracking-[0.22em] text-muted-foreground uppercase">
+                Personal ledger
+              </span>
             </span>
-            Budgex
           </Link>
           <div className="flex items-center gap-1">
             <Button
@@ -262,7 +294,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-6 px-4 py-5 pb-24 outline-none sm:px-6 sm:py-6 sm:pb-8"
+          className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-6 px-4 py-6 pb-24 outline-none sm:px-6 sm:py-8 sm:pb-10"
         >
           {children}
         </main>
@@ -270,7 +302,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
 
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] supports-backdrop-filter:backdrop-blur sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t-2 border-foreground/80 bg-card/95 pb-[env(safe-area-inset-bottom)] supports-backdrop-filter:backdrop-blur sm:hidden"
       >
         {mobileItems.slice(0, 2).map((item) => {
           const Icon = item.icon
@@ -282,8 +314,10 @@ function AppShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                active ? "text-accent-text" : "text-muted-foreground"
+                "relative flex flex-col items-center justify-center gap-1 font-mono text-[0.56rem] font-medium tracking-[0.04em] uppercase outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                active
+                  ? "text-accent-text before:absolute before:inset-x-3 before:top-0 before:h-[3px] before:bg-accent-text"
+                  : "text-muted-foreground"
               )}
             >
               <Icon aria-hidden="true" className="size-5" />
@@ -313,8 +347,10 @@ function AppShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                active ? "text-accent-text" : "text-muted-foreground"
+                "relative flex flex-col items-center justify-center gap-1 font-mono text-[0.56rem] font-medium tracking-[0.04em] uppercase outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                active
+                  ? "text-accent-text before:absolute before:inset-x-3 before:top-0 before:h-[3px] before:bg-accent-text"
+                  : "text-muted-foreground"
               )}
             >
               <Icon aria-hidden="true" className="size-5" />
@@ -329,7 +365,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="More sections"
           aria-controls="more-sections"
           aria-expanded={moreOpen}
-          className="flex flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          className="relative flex flex-col items-center justify-center gap-1 font-mono text-[0.56rem] font-medium tracking-[0.04em] text-muted-foreground uppercase outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
           <RiMoreLine aria-hidden="true" className="size-5" />
           More
@@ -356,10 +392,10 @@ function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={() => setMoreOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex h-11 items-center gap-3 border-l-[3px] px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                     active
-                      ? "bg-accent text-accent-foreground"
-                      : "hover:bg-muted"
+                      ? "border-accent-text bg-secondary text-foreground"
+                      : "border-transparent hover:bg-secondary/60"
                   )}
                 >
                   <Icon aria-hidden="true" className="size-5 shrink-0" />

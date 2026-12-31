@@ -69,69 +69,79 @@ function TransactionsView({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card>
-        <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-          <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <Label htmlFor="transaction-search">Search</Label>
-            <div className="relative">
-              <RiSearchLine
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                id="transaction-search"
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search by payee"
-                className="pl-8"
-              />
+    <div className="flex flex-col gap-5">
+      <Card className="border-t-2 border-t-foreground">
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[0.62rem] font-medium tracking-[0.2em] text-muted-foreground uppercase">
+              Filter register
+            </span>
+            <span className="font-mono text-[0.6rem] tracking-[0.14em] text-muted-foreground uppercase">
+              December 2026
+            </span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <Label htmlFor="transaction-search">Search</Label>
+              <div className="relative">
+                <RiSearchLine
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                />
+                <Input
+                  id="transaction-search"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search by payee"
+                  className="pl-8"
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="transaction-category">Category</Label>
-            <Select
-              value={category}
-              onValueChange={(value) => {
-                if (typeof value === "string") setCategory(value)
-              }}
-            >
-              <SelectTrigger id="transaction-category" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>All categories</SelectItem>
-                {Object.values(CATEGORIES).map((item) => (
-                  <SelectItem key={item.key} value={item.key}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="transaction-category">Category</Label>
+              <Select
+                value={category}
+                onValueChange={(value) => {
+                  if (typeof value === "string") setCategory(value)
+                }}
+              >
+                <SelectTrigger id="transaction-category" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>All categories</SelectItem>
+                  {Object.values(CATEGORIES).map((item) => (
+                    <SelectItem key={item.key} value={item.key}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="transaction-account">Account</Label>
-            <Select
-              value={account}
-              onValueChange={(value) => {
-                if (typeof value === "string") setAccount(value)
-              }}
-            >
-              <SelectTrigger id="transaction-account" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>All accounts</SelectItem>
-                {ACCOUNTS.map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="transaction-account">Account</Label>
+              <Select
+                value={account}
+                onValueChange={(value) => {
+                  if (typeof value === "string") setAccount(value)
+                }}
+              >
+                <SelectTrigger id="transaction-account" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ALL}>All accounts</SelectItem>
+                  {ACCOUNTS.map((item) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -148,9 +158,11 @@ function TransactionsView({
       </div>
 
       {groups.length === 0 ? (
-        <Card>
+        <Card className="border-t-2 border-t-foreground">
           <CardContent>
             <EmptyState
+              stamp="No match"
+              stampTone="muted"
               title="No transactions match"
               description="Try a different payee, category or account."
               action={
@@ -164,10 +176,11 @@ function TransactionsView({
       ) : (
         groups.map((group) => (
           <section key={group.date} aria-label={formatShortDate(group.date)}>
-            <h2 className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              {formatShortDate(group.date)}
+            <h2 className="mb-2 flex items-center gap-3 font-mono text-[0.62rem] font-medium tracking-[0.2em] text-muted-foreground uppercase">
+              <span>{formatShortDate(group.date)}</span>
+              <span aria-hidden="true" className="h-px flex-1 bg-border" />
             </h2>
-            <Card>
+            <Card className="border-t-2 border-t-foreground">
               <CardContent>
                 <ul className="flex flex-col md:hidden">
                   {group.items.map((transaction) => (
@@ -189,22 +202,32 @@ function TransactionsView({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {group.items.map((transaction) => (
-                        <TableRow key={transaction.id}>
-                          <TableCell className="font-medium">
-                            {transaction.merchant}
-                          </TableCell>
-                          <TableCell>
-                            {CATEGORIES[transaction.category].name}
-                          </TableCell>
-                          <TableCell className="text-muted-foreground">
-                            {accountName(transaction.accountId)}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <TransactionAmount transaction={transaction} />
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      {group.items.map((transaction) => {
+                        const category = CATEGORIES[transaction.category]
+                        return (
+                          <TableRow key={transaction.id}>
+                            <TableCell className="font-medium">
+                              {transaction.merchant}
+                            </TableCell>
+                            <TableCell>
+                              <span className="flex items-center gap-2">
+                                <CategoryIcon
+                                  icon={category.icon}
+                                  color={category.color}
+                                  size="sm"
+                                />
+                                {category.name}
+                              </span>
+                            </TableCell>
+                            <TableCell className="font-mono text-xs text-muted-foreground">
+                              {accountName(transaction.accountId)}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <TransactionAmount transaction={transaction} />
+                            </TableCell>
+                          </TableRow>
+                        )
+                      })}
                     </TableBody>
                   </Table>
                 </div>
@@ -236,7 +259,7 @@ function TransactionAmount({
 function TransactionRow({ transaction }: { transaction: SampleTransaction }) {
   const category = CATEGORIES[transaction.category]
   return (
-    <li className="flex items-center justify-between gap-3 border-b py-3 first:pt-0 last:border-0 last:pb-0">
+    <li className="flex items-center justify-between gap-3 border-b border-border py-3 first:pt-0 last:border-0 last:pb-0">
       <div className="flex min-w-0 items-center gap-3">
         <CategoryIcon
           icon={category.icon}

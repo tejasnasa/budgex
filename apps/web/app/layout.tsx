@@ -1,5 +1,10 @@
 import type { Metadata } from "next"
-import { Geist, Geist_Mono, Instrument_Sans } from "next/font/google"
+import {
+  Geist,
+  Geist_Mono,
+  Instrument_Sans,
+  Instrument_Serif,
+} from "next/font/google"
 
 import "./globals.css"
 import { PrivacyProvider } from "@/components/privacy-provider"
@@ -9,6 +14,12 @@ import { cn } from "@/lib/utils"
 const instrumentSansHeading = Instrument_Sans({
   subsets: ["latin"],
   variable: "--font-heading",
+})
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-display",
 })
 
 const fontSans = Geist({
@@ -39,9 +50,9 @@ export default function RootLayout({
       className={cn(
         "antialiased",
         fontSans.variable,
-        "font-mono",
         geistMono.variable,
-        instrumentSansHeading.variable
+        instrumentSansHeading.variable,
+        instrumentSerif.variable
       )}
     >
       <body>

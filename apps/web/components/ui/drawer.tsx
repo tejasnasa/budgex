@@ -79,10 +79,7 @@ function DrawerOverlay({
 }: React.ComponentProps<typeof DrawerPrimitive.DrawerBackdrop>) {
   return (
     <DrawerPrimitive.DrawerBackdrop
-      className={cn(
-        "fixed inset-0 bg-black/10 select-none supports-backdrop-filter:backdrop-blur-xs",
-        className
-      )}
+      className={cn("fixed inset-0 bg-black/35 select-none", className)}
       {...props}
     />
   )
@@ -126,7 +123,7 @@ function DrawerContent({
         data-swipe-direction={swipeDirection}
         data-snap-points={hasSnapPoints ? "" : undefined}
         className={cn(
-          "group/drawer-popup flex max-h-(--drawer-content-max-height,none) min-h-0 flex-col bg-popover text-sm text-popover-foreground outline-none data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=y]:w-full data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)] data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-r-xl data-[swipe-direction=left]:border-r data-[swipe-direction=right]:rounded-l-xl data-[swipe-direction=right]:border-l data-[swipe-direction=up]:rounded-b-xl data-[swipe-direction=up]:border-b data-[swipe-axis=x]:sm:max-w-sm",
+          "group/drawer-popup flex max-h-(--drawer-content-max-height,none) min-h-0 flex-col border-foreground bg-popover text-sm text-popover-foreground outline-none data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=y]:w-full data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)] data-[swipe-direction=down]:rounded-t-none data-[swipe-direction=down]:border-t-2 data-[swipe-direction=left]:rounded-r-none data-[swipe-direction=left]:border-r-2 data-[swipe-direction=right]:rounded-l-none data-[swipe-direction=right]:border-l-2 data-[swipe-direction=up]:rounded-b-none data-[swipe-direction=up]:border-b-2 data-[swipe-axis=x]:sm:max-w-sm",
           className
         )}
         {...props}
@@ -148,7 +145,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="drawer-header"
       className={cn(
-        "flex shrink-0 flex-col gap-0.5 p-4 pb-0 group-data-[swipe-axis=y]/drawer-popup:text-center md:gap-0.5 md:text-left",
+        "flex shrink-0 flex-col gap-1 border-b border-border p-4 group-data-[swipe-axis=y]/drawer-popup:text-center md:text-left",
         className
       )}
       {...props}
@@ -160,7 +157,10 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="drawer-footer"
-      className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", className)}
+      className={cn(
+        "mt-auto flex shrink-0 flex-col gap-2 border-t border-border bg-secondary/40 p-4",
+        className
+      )}
       {...props}
     />
   )
@@ -173,7 +173,7 @@ function DrawerTitle({
   return (
     <DrawerPrimitive.DrawerTitle
       className={cn(
-        "font-heading text-base font-medium text-foreground",
+        "font-display text-2xl leading-tight font-normal tracking-tight text-foreground",
         className
       )}
       {...props}
