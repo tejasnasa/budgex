@@ -28,6 +28,7 @@ interface Fixtures {
   groupId: string
   transactionId: string
   sessionId: string
+  savedViewId: string
 }
 
 async function buildFixtures() {
@@ -58,6 +59,13 @@ async function buildFixtures() {
     note: "Private dinner",
     splits: [{ categoryId: bCategory.id, amount: BigInt(2500) }],
   })
+  const bSavedView = await prisma.savedView.create({
+    data: {
+      workspaceId: b.workspace.id,
+      name: "Private view",
+      filters: { search: "dinner" },
+    },
+  })
   const bSessions = await prisma.session.findMany({
     where: { userId: b.user.id },
   })
@@ -78,6 +86,7 @@ async function buildFixtures() {
       groupId: bGroup.id,
       transactionId: bTransaction.id,
       sessionId: bSession.id,
+      savedViewId: bSavedView.id,
     } satisfies Fixtures,
   }
 }
@@ -148,6 +157,7 @@ describe("API access and isolation", () => {
       category: fixtures.categoryId,
       transaction: fixtures.transactionId,
       session: fixtures.sessionId,
+      savedView: fixtures.savedViewId,
     }
 
     const idRoutes = API_ROUTES.filter((route) => route.path.includes(":id"))

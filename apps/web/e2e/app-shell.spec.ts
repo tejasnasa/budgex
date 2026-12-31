@@ -107,10 +107,7 @@ test.describe("phone shell", () => {
       page.getByRole("heading", { name: "Add transaction" })
     ).toBeVisible()
     await page.getByLabel("Amount", { exact: true }).fill("1,234.50")
-    await expect(
-      page.getByText("Amount parsed. Nothing is saved in this preview.")
-    ).toBeVisible()
-    await page.getByRole("button", { name: "Close" }).click()
+    await page.getByRole("button", { name: "Cancel" }).click()
     await expect(
       page.getByRole("heading", { name: "Add transaction" })
     ).toHaveCount(0)
@@ -145,18 +142,13 @@ test.describe("screens, themes and accessibility", () => {
   test("transactions filters work on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 })
     await page.goto("/transactions")
-    await expect(page.getByText("9 transactions")).toBeVisible()
-
-    await page.getByLabel("Search").fill("coffee")
-    await expect(page.getByText("1 transaction · net")).toBeVisible()
-    await expect(
-      page.getByRole("listitem").filter({ hasText: "Third Wave Coffee" })
-    ).toBeVisible()
+    await expect(page.getByText(/transactions · net/)).toBeVisible()
 
     await page.getByLabel("Search").fill("nothing matches this")
+    await page.getByRole("button", { name: "Apply", exact: true }).click()
     await expect(page.getByText("No transactions match")).toBeVisible()
-    await page.getByRole("button", { name: "Clear filters" }).click()
-    await expect(page.getByText("9 transactions")).toBeVisible()
+    await page.getByRole("button", { name: "Clear filters" }).first().click()
+    await expect(page.getByText(/transactions · net/)).toBeVisible()
   })
 
   test("reduced motion turns off the page transition", async ({ page }) => {

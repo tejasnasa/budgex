@@ -16,10 +16,9 @@ import { cn } from "cn"
 
 import { authClient } from "@/lib/auth-client"
 
-import { AmountInput } from "@/components/amount-input"
 import { BrandMark, BrandWordmark } from "@/components/brand"
+import { CommandPalette } from "@/components/command-palette"
 import { usePrivacy } from "@/components/privacy-provider"
-import { ResponsiveDialog } from "@/components/responsive-dialog"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,7 +28,12 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer"
-import { Label } from "@/components/ui/label"
+import { TransactionFormDialog } from "@/features/ledger/transaction-form"
+import type {
+  AccountDto,
+  CategoryDto,
+  PayeeDto,
+} from "@/features/ledger/types"
 import {
   MOBILE_BAR_PATHS,
   NAV_GROUPS,
@@ -141,23 +145,52 @@ function userInitials(name: string, email: string): string {
   return (letters.join("") || "B").toUpperCase()
 }
 
+interface AppShellLedgerData {
+  accounts: AccountDto[]
+  categories: CategoryDto[]
+  payees: PayeeDto[]
+  today: string
+}
+
 function AppShell({
   children,
   user,
+  ledger,
 }: {
   children: React.ReactNode
   user: AppShellUser
+  ledger?: AppShellLedgerData
 }) {
   const router = useRouter()
   const pathname = usePathname() ?? ""
   const { hidden, toggle } = usePrivacy()
   const [collapsed, setCollapsed] = React.useState(false)
   const [quickAddOpen, setQuickAddOpen] = React.useState(false)
+  const [commandOpen, setCommandOpen] = React.useState(false)
   const [moreOpen, setMoreOpen] = React.useState(false)
-  const [quickAddAmount, setQuickAddAmount] = React.useState<number | null>(
-    null
-  )
   const compact = collapsed
+
+  React.useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      if (event.key.toLowerCase() === "n") {
+        event.preventDefault()
+        setQuickAddOpen(true)
+      }
+    }
+    window.addEventListener("keydown", handleShortcut)
+    return () => window.removeEventListener("keydown", handleShortcut)
+  }, [])
 
   const mobileItems = MOBILE_BAR_PATHS.map(
     (href) => NAV_ITEMS.find((item) => item.href === href)!
@@ -443,37 +476,21 @@ function AppShell({
         </DrawerContent>
       </Drawer>
 
-      <ResponsiveDialog
+      <CommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        onQuickAdd={() => setQuickAddOpen(true)}
+      />
+
+      <TransactionFormDialog
         open={quickAddOpen}
         onOpenChange={setQuickAddOpen}
-        title="Add transaction"
-        description="Preview of quick add. Saving turns on once accounts and sync are wired."
-        footer={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setQuickAddOpen(false)}
-          >
-            Close
-          </Button>
-        }
-      >
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="quick-add-amount">Amount</Label>
-          <AmountInput
-            id="quick-add-amount"
-            value={quickAddAmount}
-            onValueChange={setQuickAddAmount}
-            currency="INR"
-            placeholder="0.00"
-          />
-          <p className="text-xs text-muted-foreground">
-            {quickAddAmount === null
-              ? "Type or paste an amount to preview parsing."
-              : "Amount parsed. Nothing is saved in this preview."}
-          </p>
-        </div>
-      </ResponsiveDialog>
+        accounts={ledger?.accounts ?? []}
+        categories={ledger?.categories ?? []}
+        payees={ledger?.payees ?? []}
+        today={ledger?.today ?? new Date().toISOString().slice(0, 10)}
+        onSaved={() => router.refresh()}
+      />
     </div>
   )
 }

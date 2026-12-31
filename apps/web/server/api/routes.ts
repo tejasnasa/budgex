@@ -4,17 +4,31 @@ import type { ServiceContext } from "@/server/context"
 import {
   archiveAccount,
   createAccount,
-  getAccount,
-  listAccounts,
+  getAccountWithBalance,
+  listAccountsWithBalances,
+  reconcileAccount,
   updateAccount,
 } from "@/server/services/accounts"
 import {
   archiveCategory,
   createCategory,
+  createCategoryGroup,
   getCategory,
   listCategories,
+  listCategoryGroups,
+  mergeCategories,
+  unarchiveCategory,
   updateCategory,
 } from "@/server/services/categories"
+import {
+  createSavedView,
+  deleteSavedView,
+  ensurePayee,
+  ensureTag,
+  listPayees,
+  listSavedViews,
+  listTags,
+} from "@/server/services/payees-tags"
 import {
   getProfile,
   listSessions,
@@ -22,17 +36,28 @@ import {
   updateProfile,
 } from "@/server/services/profile"
 import {
+  bulkUpdateTransactions,
   createTransaction,
+  createTransfer,
   deleteTransaction,
+  duplicateTransaction,
   getTransaction,
-  listTransactions,
+  queryTransactions,
+  restoreTransaction,
   updateTransaction,
 } from "@/server/services/transactions"
 import { getWorkspace, updateWorkspace } from "@/server/services/workspaces"
 
 export type ApiMethod = "GET" | "POST" | "PATCH" | "DELETE"
 
-export type ApiResource = "account" | "category" | "transaction" | "session"
+export type ApiResource =
+  | "account"
+  | "category"
+  | "transaction"
+  | "session"
+  | "payee"
+  | "tag"
+  | "savedView"
 
 export type ApiAccess =
   | { kind: "self"; resource?: "session" }
@@ -49,6 +74,7 @@ export interface IsolationFixtures {
   groupId: string
   transactionId: string
   sessionId: string
+  savedViewId: string
 }
 
 export interface ApiHandlerInput<TBody> {
@@ -182,7 +208,11 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     method: "GET",
     path: "/accounts",
     access: { kind: "workspace", resource: "account", write: false },
-    handler: async ({ ctx }) => ({ accounts: await listAccounts(ctx) }),
+    handler: async ({ ctx, request }) => {
+      const includeArchived =
+        new URL(request.url).searchParams.get("includeArchived") === "true"
+      return { accounts: await listAccountsWithBalances(ctx, { includeArchived }) }
+    },
   },
   {
     method: "POST",
@@ -217,7 +247,26 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     method: "GET",
     path: "/accounts/:id",
     access: { kind: "workspace", resource: "account", write: false },
-    handler: async ({ ctx, params }) => getAccount(ctx, params.id ?? ""),
+    handler: async ({ ctx, params }) => getAccountWithBalance(ctx, params.id ?? ""),
+  },
+  {
+    method: "POST",
+    path: "/accounts/:id/reconcile",
+    access: { kind: "workspace", resource: "account", write: true },
+    probeBody: { actualBalance: 0, date: "2026-12-31" },
+    body: z.object({
+      actualBalance: amount,
+      date: calendarDate,
+      note: z.string().trim().max(500).nullable().optional(),
+    }),
+    handler: async ({ ctx, params, body }) => {
+      const input = body as {
+        actualBalance: bigint
+        date: string
+        note?: string | null
+      }
+      return reconcileAccount(ctx, params.id ?? "", input)
+    },
   },
   {
     method: "PATCH",
@@ -258,7 +307,28 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     method: "GET",
     path: "/categories",
     access: { kind: "workspace", resource: "category", write: false },
-    handler: async ({ ctx }) => ({ categories: await listCategories(ctx) }),
+    handler: async ({ ctx, request }) => {
+      const includeArchived =
+        new URL(request.url).searchParams.get("includeArchived") === "true"
+      return { categories: await listCategories(ctx, { includeArchived }) }
+    },
+  },
+  {
+    method: "GET",
+    path: "/category-groups",
+    access: { kind: "workspace", resource: "category", write: false },
+    handler: async ({ ctx }) => ({ groups: await listCategoryGroups(ctx) }),
+  },
+  {
+    method: "POST",
+    path: "/category-groups",
+    access: { kind: "workspace", resource: "category", write: true },
+    status: 201,
+    body: z.object({ name: nonEmptyText }),
+    handler: async ({ ctx, body }) => {
+      const input = body as { name: string }
+      return { group: await createCategoryGroup(ctx, input.name) }
+    },
   },
   {
     method: "POST",
@@ -325,17 +395,171 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
       archiveCategory(ctx, params.id ?? ""),
   },
   {
+    method: "POST",
+    path: "/categories/:id/unarchive",
+    access: { kind: "workspace", resource: "category", write: true },
+    handler: async ({ ctx, params }) =>
+      unarchiveCategory(ctx, params.id ?? ""),
+  },
+  {
+    method: "POST",
+    path: "/categories/:id/merge",
+    access: { kind: "workspace", resource: "category", write: true },
+    probeBody: { targetCategoryId: "missing-target" },
+    body: z.object({ targetCategoryId: z.string().min(1) }),
+    handler: async ({ ctx, params, body }) => {
+      const input = body as { targetCategoryId: string }
+      return mergeCategories(ctx, params.id ?? "", input.targetCategoryId)
+    },
+  },
+  {
+    method: "GET",
+    path: "/payees",
+    access: { kind: "workspace", resource: "payee", write: false },
+    handler: async ({ ctx }) => ({ payees: await listPayees(ctx) }),
+  },
+  {
+    method: "POST",
+    path: "/payees",
+    access: { kind: "workspace", resource: "payee", write: true },
+    status: 201,
+    body: z.object({ name: nonEmptyText }),
+    handler: async ({ ctx, body }) => {
+      const input = body as { name: string }
+      return { payee: await ensurePayee(ctx, input.name) }
+    },
+  },
+  {
+    method: "GET",
+    path: "/tags",
+    access: { kind: "workspace", resource: "tag", write: false },
+    handler: async ({ ctx }) => ({ tags: await listTags(ctx) }),
+  },
+  {
+    method: "POST",
+    path: "/tags",
+    access: { kind: "workspace", resource: "tag", write: true },
+    status: 201,
+    body: z.object({ name: nonEmptyText }),
+    handler: async ({ ctx, body }) => {
+      const input = body as { name: string }
+      return { tag: await ensureTag(ctx, input.name) }
+    },
+  },
+  {
+    method: "GET",
+    path: "/saved-views",
+    access: { kind: "workspace", resource: "savedView", write: false },
+    handler: async ({ ctx }) => ({ views: await listSavedViews(ctx) }),
+  },
+  {
+    method: "POST",
+    path: "/saved-views",
+    access: { kind: "workspace", resource: "savedView", write: true },
+    status: 201,
+    body: z.object({
+      name: nonEmptyText,
+      filters: z.record(z.string(), z.unknown()),
+    }),
+    handler: async ({ ctx, body }) => {
+      const input = body as { name: string; filters: Record<string, string> }
+      return { view: await createSavedView(ctx, input) }
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/saved-views/:id",
+    access: { kind: "workspace", resource: "savedView", write: true },
+    handler: async ({ ctx, params }) =>
+      deleteSavedView(ctx, params.id ?? ""),
+  },
+  {
     method: "GET",
     path: "/transactions",
     access: { kind: "workspace", resource: "transaction", write: false },
     handler: async ({ ctx, request }) => {
-      const limitParam = new URL(request.url).searchParams.get("limit")
+      const params = new URL(request.url).searchParams
+      const limitParam = params.get("limit")
       const limit = limitParam ? Number(limitParam) : undefined
+      const rawType = params.get("type")
+      const type =
+        rawType === "EXPENSE" ||
+        rawType === "INCOME" ||
+        rawType === "TRANSFER" ||
+        rawType === "ADJUSTMENT"
+          ? rawType
+          : undefined
+      const result = await queryTransactions(ctx, {
+        limit: Number.isFinite(limit) ? limit : undefined,
+        cursor: params.get("cursor"),
+        search: params.get("search"),
+        accountId: params.get("accountId"),
+        categoryId: params.get("categoryId"),
+        tagId: params.get("tagId"),
+        type,
+        dateFrom: params.get("dateFrom"),
+        dateTo: params.get("dateTo"),
+      })
       return {
-        transactions: await listTransactions(ctx, {
-          limit: Number.isFinite(limit) ? limit : undefined,
-        }),
+        transactions: result.items,
+        nextCursor: result.nextCursor,
+        hasMore: result.hasMore,
       }
+    },
+  },
+  {
+    method: "POST",
+    path: "/transfers",
+    access: { kind: "workspace", resource: "transaction", write: true },
+    status: 201,
+    body: z.object({
+      fromAccountId: z.string().min(1),
+      toAccountId: z.string().min(1),
+      amount: positiveAmount,
+      toAmount: positiveAmount.optional(),
+      date: calendarDate,
+      note: z.string().trim().max(500).nullable().optional(),
+      status: transactionStatus.optional(),
+    }),
+    foreignBody: (fixtures) => ({
+      fromAccountId: fixtures.accountId,
+      toAccountId: `${fixtures.accountId}-other`,
+      amount: 100,
+      date: "2026-12-31",
+    }),
+    handler: async ({ ctx, body }) => {
+      const input = body as {
+        fromAccountId: string
+        toAccountId: string
+        amount: bigint
+        toAmount?: bigint
+        date: string
+        note?: string | null
+        status?: "PENDING" | "POSTED"
+      }
+      return createTransfer(ctx, input)
+    },
+  },
+  {
+    method: "POST",
+    path: "/transactions/bulk",
+    access: { kind: "workspace", resource: "transaction", write: true },
+    body: z.object({
+      ids: z.array(z.string().min(1)).min(1),
+      accountId: z.string().min(1).optional(),
+      categoryId: z.string().min(1).optional(),
+      status: transactionStatus.optional(),
+      delete: z.boolean().optional(),
+    }),
+    handler: async ({ ctx, body }) => {
+      const input = body as {
+        ids: string[]
+        accountId?: string
+        categoryId?: string
+        status?: "PENDING" | "POSTED"
+        delete?: boolean
+      }
+      return bulkUpdateTransactions(ctx, input)
     },
   },
   {
@@ -419,5 +643,26 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     access: { kind: "workspace", resource: "transaction", write: true },
     handler: async ({ ctx, params }) =>
       deleteTransaction(ctx, params.id ?? ""),
+  },
+  {
+    method: "POST",
+    path: "/transactions/:id/restore",
+    access: { kind: "workspace", resource: "transaction", write: true },
+    handler: async ({ ctx, params }) =>
+      ({ transaction: await restoreTransaction(ctx, params.id ?? "") }),
+  },
+  {
+    method: "POST",
+    path: "/transactions/:id/duplicate",
+    access: { kind: "workspace", resource: "transaction", write: true },
+    status: 201,
+    body: z.object({ date: calendarDate.optional() }).optional(),
+    probeBody: { date: "2026-12-31" },
+    handler: async ({ ctx, params, body }) => {
+      const input = body as { date?: string } | undefined
+      return {
+        transaction: await duplicateTransaction(ctx, params.id ?? "", input?.date),
+      }
+    },
   },
 ]

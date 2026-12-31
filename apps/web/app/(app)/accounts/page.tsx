@@ -1,15 +1,34 @@
-﻿import { RiWallet3Line } from "@remixicon/react"
+﻿import { PageHeader } from "@/components/page-header"
+import { AccountsClient } from "@/features/ledger/accounts-client"
+import {
+  loadAccountsDto,
+  loadCategoriesDto,
+  loadCategoryGroupsDto,
+} from "@/features/ledger/queries"
+import { requireActiveContext } from "@/server/page-auth"
 
-import { SectionPlaceholder } from "@/components/section-placeholder"
+export default async function AccountsPage() {
+  const active = await requireActiveContext()
+  const { ctx, workspace } = active
+  const [accounts, categories, groups] = await Promise.all([
+    loadAccountsDto(ctx),
+    loadCategoriesDto(ctx, { includeArchived: true }),
+    loadCategoryGroupsDto(ctx),
+  ])
 
-export default function Page() {
   return (
-    <SectionPlaceholder
-      title="Accounts"
-      description="All your bank accounts, wallets, cash and cards in one place."
-      icon={<RiWallet3Line />}
-      emptyTitle="No accounts yet"
-      emptyDescription="Accounts arrive with the data layer so balances always match real transactions."
-    />
+    <>
+      <PageHeader
+        eyebrow="Ledger accounts & categories"
+        title="Accounts"
+        description="Manage balances, reconcile statements, and organize spending categories."
+      />
+      <AccountsClient
+        accounts={accounts}
+        categories={categories}
+        groups={groups}
+        homeCurrency={workspace.homeCurrency}
+      />
+    </>
   )
 }
