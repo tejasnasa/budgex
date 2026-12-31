@@ -65,21 +65,24 @@ test.describe("desktop shell", () => {
 
   test("privacy mode hides every amount on the dashboard", async ({ page }) => {
     await page.goto("/dashboard")
-    await expect(page.getByText("₹51,775.50")).toBeVisible()
+    const amountLocator = page.locator("main").getByText(/₹[\d,]+(?:\.\d{2})?/).first()
+    await expect(amountLocator).toBeVisible()
+    const visibleAmount = (await amountLocator.textContent())?.trim() ?? ""
+    expect(visibleAmount.length).toBeGreaterThan(1)
 
     await page
       .getByRole("complementary", { name: "Sections" })
       .getByRole("button", { name: "Hide amounts" })
       .click()
 
-    await expect(page.getByText("₹51,775.50")).toHaveCount(0)
+    await expect(page.locator("main").getByText(/₹[\d,]+(?:\.\d{2})?/)).toHaveCount(0)
     await expect(page.getByText("Amount hidden").first()).toBeAttached()
 
     await page
       .getByRole("complementary", { name: "Sections" })
       .getByRole("button", { name: "Show amounts" })
       .click()
-    await expect(page.getByText("₹51,775.50")).toBeVisible()
+    await expect(amountLocator).toBeVisible()
   })
 })
 

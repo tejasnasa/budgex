@@ -10,6 +10,14 @@ import {
   updateAccount,
 } from "@/server/services/accounts"
 import {
+  applyAverageBudgets,
+  copyPreviousMonthBudgets,
+  deleteBudget,
+  getBudgetOverview,
+  getDashboardSummary,
+  upsertBudget,
+} from "@/server/services/budgets"
+import {
   archiveCategory,
   createCategory,
   createCategoryGroup,
@@ -58,6 +66,7 @@ export type ApiResource =
   | "payee"
   | "tag"
   | "savedView"
+  | "budget"
 
 export type ApiAccess =
   | { kind: "self"; resource?: "session" }
@@ -75,6 +84,7 @@ export interface IsolationFixtures {
   transactionId: string
   sessionId: string
   savedViewId: string
+  budgetId: string
 }
 
 export interface ApiHandlerInput<TBody> {
@@ -472,6 +482,79 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     access: { kind: "workspace", resource: "savedView", write: true },
     handler: async ({ ctx, params }) =>
       deleteSavedView(ctx, params.id ?? ""),
+  },
+  {
+    method: "GET",
+    path: "/budgets",
+    access: { kind: "workspace", resource: "budget", write: false },
+    handler: async ({ ctx, request }) => {
+      const date = new URL(request.url).searchParams.get("date") ?? undefined
+      return getBudgetOverview(ctx, date)
+    },
+  },
+  {
+    method: "POST",
+    path: "/budgets",
+    access: { kind: "workspace", resource: "budget", write: true },
+    status: 201,
+    body: z.object({
+      categoryId: z.string().min(1),
+      month: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
+      limit: amount.refine((v) => v >= BigInt(0), "Limit must be zero or more."),
+      rollover: z.boolean().optional(),
+    }),
+    foreignBody: (fixtures) => ({
+      categoryId: fixtures.categoryId,
+      month: "2026-12",
+      limit: 10000,
+    }),
+    handler: async ({ ctx, body }) => {
+      const input = body as {
+        categoryId: string
+        month: string
+        limit: bigint
+        rollover?: boolean
+      }
+      return { budget: await upsertBudget(ctx, input) }
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/budgets/:id",
+    access: { kind: "workspace", resource: "budget", write: true },
+    handler: async ({ ctx, params }) => deleteBudget(ctx, params.id ?? ""),
+  },
+  {
+    method: "POST",
+    path: "/budgets/copy-last-month",
+    access: { kind: "workspace", resource: "budget", write: true },
+    body: z.object({ month: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/) }),
+    handler: async ({ ctx, body }) => {
+      const input = body as { month: string }
+      return copyPreviousMonthBudgets(ctx, input.month)
+    },
+  },
+  {
+    method: "POST",
+    path: "/budgets/apply-average",
+    access: { kind: "workspace", resource: "budget", write: true },
+    body: z.object({
+      month: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
+      monthsBack: z.number().int().min(1).max(12).optional(),
+    }),
+    handler: async ({ ctx, body }) => {
+      const input = body as { month: string; monthsBack?: number }
+      return applyAverageBudgets(ctx, input.month, input.monthsBack)
+    },
+  },
+  {
+    method: "GET",
+    path: "/dashboard",
+    access: { kind: "workspace", resource: "workspace", write: false },
+    handler: async ({ ctx, request }) => {
+      const date = new URL(request.url).searchParams.get("date") ?? undefined
+      return getDashboardSummary(ctx, date)
+    },
   },
   {
     method: "GET",

@@ -6,7 +6,6 @@ import {
   RiWallet3Line,
 } from "@remixicon/react"
 
-import { CategoryIcon } from "@/components/category-icon"
 import { Money } from "@/components/money"
 import { PageHeader } from "@/components/page-header"
 import { ProgressBar, type ProgressTone } from "@/components/progress-bar"
@@ -20,49 +19,45 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  ACCOUNTS,
-  BUDGETS,
-  CATEGORIES,
-  PLANNED_RESERVE_MINOR,
-  SAMPLE_CURRENCY,
-  TRANSACTIONS,
-  accountName,
-  formatShortDate,
-  incomeTotalMinor,
-  spentByCategoryMinor,
-  spendingTotalMinor,
-  totalBalanceMinor,
-} from "@/lib/sample-data"
+import { safeBigIntToNumber } from "@/features/ledger/types"
+import { requireActiveContext } from "@/server/page-auth"
+import { getDashboardSummary } from "@/server/services/budgets"
 
-function budgetTone(percent: number): ProgressTone {
-  if (percent > 100) return "negative"
-  if (percent >= 80) return "warning"
+function budgetTone(status: "under" | "warning" | "over"): ProgressTone {
+  if (status === "over") return "negative"
+  if (status === "warning") return "warning"
   return "positive"
 }
 
-export default function DashboardPage() {
-  const income = incomeTotalMinor(TRANSACTIONS)
-  const spending = spendingTotalMinor(TRANSACTIONS)
-  const safeToSpend = income - spending - PLANNED_RESERVE_MINOR
-  const netSaved = income - spending
-  const balance = totalBalanceMinor(ACCOUNTS)
+export default async function DashboardPage() {
+  const active = await requireActiveContext()
+  const summary = await getDashboardSummary(active.ctx)
+  const currency = summary.homeCurrency
+  const income = safeBigIntToNumber(summary.income)
+  const spending = safeBigIntToNumber(summary.spending)
+  const netSaved = safeBigIntToNumber(summary.netSaved)
+  const totalBalance = safeBigIntToNumber(summary.totalBalance)
+  const safeTotal = safeBigIntToNumber(summary.safeToSpend.totalAvailable)
+  const safePerDay = safeBigIntToNumber(summary.safeToSpend.perDay)
+  const spendingBalance = safeBigIntToNumber(
+    summary.safeToSpend.spendingAccountsBalance
+  )
+  const budgetRemaining = safeBigIntToNumber(summary.safeToSpend.budgetRemaining)
+  const topCategoryTotal = summary.topCategories.reduce(
+    (sum, cat) => sum + safeBigIntToNumber(cat.spent),
+    0
+  )
 
   return (
     <>
       <PageHeader
-        eyebrow="Monthly statement · December 2026"
+        eyebrow={`Budget period · ${summary.period.start} to ${summary.period.end}`}
         title="Dashboard"
-        description="Monday, 28 December · all amounts in INR"
+        description={`All amounts in ${currency} · ${summary.period.remainingDays} days left in this period`}
         actions={
-          <>
-            <Stamp tone="muted" rotate="right">
-              Sample data
-            </Stamp>
-            <Button variant="outline" render={<Link href="/transactions" />}>
-              View transactions
-            </Button>
-          </>
+          <Button variant="outline" render={<Link href="/transactions" />}>
+            View transactions
+          </Button>
         }
       />
 
@@ -79,14 +74,17 @@ export default function DashboardPage() {
             <CardDescription className="font-mono text-[0.65rem] font-medium tracking-[0.2em] uppercase">
               Safe to spend
             </CardDescription>
-            <Stamp tone="positive" rotate="right">
-              On track
+            <Stamp
+              tone={safeTotal > 0 ? "positive" : "negative"}
+              rotate="right"
+            >
+              {safeTotal > 0 ? "On track" : "Tight"}
             </Stamp>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col gap-4 pt-4 pr-5 pl-10">
             <div className="inline-block max-w-full">
               <div className="font-mono text-[2.35rem] leading-none font-medium tracking-[-0.04em] whitespace-nowrap tabular-nums sm:text-6xl">
-                <Money amountMinor={safeToSpend} currency={SAMPLE_CURRENCY} />
+                <Money amountMinor={safeTotal} currency={currency} />
               </div>
               <div aria-hidden="true" className="mt-3 flex flex-col gap-[3px]">
                 <div className="h-[3px] w-full bg-foreground" />
@@ -94,34 +92,37 @@ export default function DashboardPage() {
               </div>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Income minus spending and money kept back for upcoming bills.
+              {summary.safeToSpend.reason ??
+                "About per day for the rest of this period: "}
+              {summary.safeToSpend.reason ? null : (
+                <span className="font-mono font-medium text-foreground">
+                  <Money amountMinor={safePerDay} currency={currency} />
+                </span>
+              )}
             </p>
             <dl className="mt-auto grid grid-cols-1 gap-2 border-t border-border pt-3 font-mono text-xs sm:grid-cols-3 sm:gap-3">
               <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
                 <dt className="text-[0.58rem] tracking-[0.16em] text-muted-foreground uppercase">
-                  Income
+                  Spending accounts
                 </dt>
                 <dd className="font-medium">
-                  <Money amountMinor={income} currency={SAMPLE_CURRENCY} />
+                  <Money amountMinor={spendingBalance} currency={currency} />
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
                 <dt className="text-[0.58rem] tracking-[0.16em] text-muted-foreground uppercase">
-                  Spent
+                  Budget left
                 </dt>
                 <dd className="font-medium">
-                  <Money amountMinor={spending} currency={SAMPLE_CURRENCY} />
+                  <Money amountMinor={budgetRemaining} currency={currency} />
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
                 <dt className="text-[0.58rem] tracking-[0.16em] text-muted-foreground uppercase">
-                  Held back
+                  Days left
                 </dt>
-                <dd className="font-medium">
-                  <Money
-                    amountMinor={PLANNED_RESERVE_MINOR}
-                    currency={SAMPLE_CURRENCY}
-                  />
+                <dd className="font-medium tabular-nums">
+                  {summary.period.remainingDays}
                 </dd>
               </div>
             </dl>
@@ -129,174 +130,203 @@ export default function DashboardPage() {
         </Card>
 
         <StatCard
-          title="Income this month"
-          value={<Money amountMinor={income} currency={SAMPLE_CURRENCY} />}
-          hint="2 payments received"
-          icon={<RiArrowDownLine />}
+          title="Income"
+          value={<Money amountMinor={income} currency={currency} />}
+          icon={<RiArrowUpLine />}
+          hint="Posted this period"
         />
         <StatCard
-          title="Spent this month"
-          value={<Money amountMinor={spending} currency={SAMPLE_CURRENCY} />}
-          hint="7 expenses across 6 categories"
-          icon={<RiArrowUpLine />}
+          title="Spent"
+          value={<Money amountMinor={spending} currency={currency} />}
+          icon={<RiArrowDownLine />}
+          hint="Transfers excluded"
         />
         <StatCard
           title="Net saved"
-          value={<Money amountMinor={netSaved} currency={SAMPLE_CURRENCY} />}
-          hint="Income left after spending"
-          icon={<RiWallet3Line />}
+          value={<Money amountMinor={netSaved} currency={currency} />}
+          hint="Income minus spending"
         />
         <StatCard
-          title="Across accounts"
-          value={<Money amountMinor={balance} currency={SAMPLE_CURRENCY} />}
-          hint="3 accounts including one card"
+          title="Total balance"
+          value={<Money amountMinor={totalBalance} currency={currency} />}
           icon={<RiWallet3Line />}
+          hint={`${summary.accounts.length} active accounts`}
         />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Budget pace</CardTitle>
-            <CardDescription>
-              Where each category stands against its monthly limit.
-            </CardDescription>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Budget pace</CardTitle>
+              <CardDescription>
+                {summary.budgetLines.length > 0
+                  ? "Tracked limits for this period"
+                  : "Set category limits to track your pace"}
+              </CardDescription>
+            </div>
+            <Link
+              href="/budgets"
+              className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              Manage
+              <RiArrowRightSLine aria-hidden="true" className="size-4" />
+            </Link>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            {BUDGETS.slice(0, 5).map((budget) => {
-              const category = CATEGORIES[budget.category]
-              const spent = spentByCategoryMinor(TRANSACTIONS, budget.category)
-              const percent = (spent / budget.limitMinor) * 100
-              return (
-                <div key={budget.category} className="flex items-center gap-3">
-                  <CategoryIcon
-                    icon={category.icon}
-                    color={category.color}
-                    label={category.name}
-                    size="sm"
-                  />
+            {summary.budgetLines.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No budgets set yet. Head to Budgets to copy last month or use a
+                3-month average.
+              </p>
+            ) : (
+              summary.budgetLines.map((line) => {
+                const spent = safeBigIntToNumber(line.spent)
+                const limit = safeBigIntToNumber(line.effectiveLimit)
+                return (
                   <ProgressBar
-                    className="min-w-0 flex-1"
-                    label={category.name}
-                    value={percent}
-                    tone={budgetTone(percent)}
+                    key={line.categoryId}
+                    label={line.categoryName}
+                    value={line.percentUsed}
                     valueText={
-                      <span className="flex items-center gap-1">
-                        <Money amountMinor={spent} currency={SAMPLE_CURRENCY} />
-                        <span className="text-muted-foreground">
-                          / {Math.round(percent)}%
-                        </span>
-                      </span>
+                      <>
+                        <Money amountMinor={spent} currency={currency} /> /{" "}
+                        <Money amountMinor={limit} currency={currency} />
+                      </>
                     }
+                    tone={budgetTone(line.status)}
                   />
-                </div>
-              )
-            })}
+                )
+              })
+            )}
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Accounts</CardTitle>
-            <CardDescription>Balances as of today.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-1 flex-col">
-            {ACCOUNTS.map((account) => (
-              <div
-                key={account.id}
-                className="flex items-center justify-between gap-3 border-b border-border py-3 first:pt-0 last:border-b-0"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <CategoryIcon
-                    icon={account.icon}
-                    color={account.color}
-                    size="sm"
-                  />
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-medium">
-                      {account.name}
-                    </div>
-                    <div className="font-mono text-[0.58rem] tracking-[0.14em] text-muted-foreground uppercase">
-                      {account.kind}
-                    </div>
-                  </div>
-                </div>
-                <Money
-                  amountMinor={account.balanceMinor}
-                  currency={SAMPLE_CURRENCY}
-                  className="shrink-0 text-sm font-medium"
-                />
-              </div>
-            ))}
-            <div className="mt-auto flex items-center justify-between gap-3 border-t-2 border-foreground/80 pt-3">
-              <span className="font-mono text-[0.62rem] tracking-[0.18em] text-muted-foreground uppercase">
-                Total
-              </span>
-              <Money
-                amountMinor={balance}
-                currency={SAMPLE_CURRENCY}
-                className="inline-block shrink-0 border-b-4 border-double border-foreground pb-0.5 text-sm font-semibold"
-              />
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Recent activity</CardTitle>
+              <CardDescription>Latest posted entries</CardDescription>
             </div>
+            <Link
+              href="/transactions"
+              className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              All
+              <RiArrowRightSLine aria-hidden="true" className="size-4" />
+            </Link>
+          </CardHeader>
+          <CardContent className="flex flex-col divide-y divide-border p-0">
+            {summary.recentTransactions.length === 0 ? (
+              <p className="p-6 text-sm text-muted-foreground">
+                No transactions yet. Use Quick Add to record your first entry.
+              </p>
+            ) : (
+              summary.recentTransactions.map((tx) => {
+                const amt = safeBigIntToNumber(tx.amount)
+                const signed = tx.type === "EXPENSE" ? -amt : amt
+                return (
+                  <div
+                    key={tx.id}
+                    className="flex items-center justify-between gap-3 px-6 py-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">
+                        {tx.payee?.name ?? tx.note ?? tx.type}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {tx.date} · {tx.account.name}
+                      </p>
+                    </div>
+                    <span
+                      className={`font-mono text-sm font-medium tabular-nums ${
+                        tx.type === "INCOME" ? "text-positive" : ""
+                      }`}
+                    >
+                      <Money
+                        amountMinor={signed}
+                        currency={tx.currency}
+                        signDisplay="exceptZero"
+                      />
+                    </span>
+                  </div>
+                )
+              })
+            )}
           </CardContent>
         </Card>
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <CardTitle>Recent activity</CardTitle>
-            <CardDescription>The last five transactions.</CardDescription>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            render={<Link href="/transactions" />}
-          >
-            See all
-            <RiArrowRightSLine aria-hidden="true" />
-          </Button>
-        </CardHeader>
-        <CardContent className="flex flex-col">
-          {TRANSACTIONS.slice(0, 5).map((transaction) => {
-            const category = CATEGORIES[transaction.category]
-            const income = transaction.amountMinor > 0
-            return (
-              <div
-                key={transaction.id}
-                className="flex items-center justify-between gap-3 border-b border-border py-3 first:pt-0 last:border-0 last:pb-0"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <CategoryIcon
-                    icon={category.icon}
-                    color={category.color}
-                    label={category.name}
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Top categories</CardTitle>
+              <CardDescription>Where spending went this period</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {summary.topCategories.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No spending recorded in this period yet.
+              </p>
+            ) : (
+              summary.topCategories.map((cat) => {
+                const spent = safeBigIntToNumber(cat.spent)
+                const share =
+                  topCategoryTotal > 0 ? (spent / topCategoryTotal) * 100 : 0
+                return (
+                  <ProgressBar
+                    key={cat.categoryId}
+                    label={cat.categoryName}
+                    value={share}
+                    valueText={<Money amountMinor={spent} currency={currency} />}
+                    tone="primary"
                   />
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-medium">
-                      {transaction.merchant}
-                    </div>
-                    <div className="truncate text-xs text-muted-foreground">
-                      {category.name} · {accountName(transaction.accountId)} ·{" "}
-                      {formatShortDate(transaction.date)}
-                    </div>
-                  </div>
+                )
+              })
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Accounts</CardTitle>
+              <CardDescription>Live derived balances</CardDescription>
+            </div>
+            <Link
+              href="/accounts"
+              className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              Manage
+              <RiArrowRightSLine aria-hidden="true" className="size-4" />
+            </Link>
+          </CardHeader>
+          <CardContent className="flex flex-col divide-y divide-border p-0">
+            {summary.accounts.map((account) => (
+              <Link
+                key={account.id}
+                href={`/accounts/${account.id}`}
+                className="flex items-center justify-between gap-3 px-6 py-3 transition-colors hover:bg-muted/40"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{account.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {account.type.replaceAll("_", " ")} · {account.currency}
+                  </p>
                 </div>
-                <Money
-                  amountMinor={transaction.amountMinor}
-                  currency={SAMPLE_CURRENCY}
-                  signDisplay={income ? "always" : "auto"}
-                  className={
-                    income
-                      ? "shrink-0 text-sm font-medium text-positive"
-                      : "shrink-0 text-sm font-medium"
-                  }
-                />
-              </div>
-            )
-          })}
-        </CardContent>
-      </Card>
+                <span className="font-mono text-sm font-medium tabular-nums">
+                  <Money
+                    amountMinor={safeBigIntToNumber(account.balance)}
+                    currency={account.currency}
+                  />
+                </span>
+              </Link>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
     </>
   )
 }
