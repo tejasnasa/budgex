@@ -6,6 +6,7 @@ import { RiInboxLine, RiPieChart2Line, RiWallet3Line } from "@remixicon/react"
 import { AmountInput } from "@/components/amount-input"
 import { CategoryIcon } from "@/components/category-icon"
 import { EmptyState, ErrorState, LoadingState } from "@/components/data-states"
+import { LOGO_CONCEPTS, LogoLockup } from "@/components/logo-concepts"
 import { Money } from "@/components/money"
 import { ProgressBar } from "@/components/progress-bar"
 import { ResponsiveDialog } from "@/components/responsive-dialog"
@@ -88,6 +89,47 @@ function KitchenSink() {
           <div className="h-px w-full bg-foreground/40" />
         </div>
       </header>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Logo concepts</CardTitle>
+          <CardDescription>
+            Six vector directions, shown with full lockup and small mark. Pick
+            a number and it can be wired through the shell, favicon and landing
+            page.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          {LOGO_CONCEPTS.map((concept) => {
+            const Mark = concept.Mark
+            return (
+              <article
+                key={concept.id}
+                className="flex flex-col gap-3 border border-border bg-background/50 p-4"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-mono text-[0.62rem] font-medium tracking-[0.2em] text-muted-foreground uppercase">
+                    {concept.number} · {concept.name}
+                  </h3>
+                  <svg
+                    viewBox="0 0 64 64"
+                    aria-hidden="true"
+                    className="size-10 shrink-0"
+                  >
+                    <Mark />
+                  </svg>
+                </div>
+                <div className="flex items-center rounded-[2px] border border-border bg-card px-4 py-3 shadow-[2px_2px_0_var(--border)]">
+                  <LogoLockup concept={concept} />
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {concept.description}
+                </p>
+              </article>
+            )
+          })}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

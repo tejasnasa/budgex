@@ -14,6 +14,7 @@ import {
 import { cn } from "cn"
 
 import { AmountInput } from "@/components/amount-input"
+import { BrandMark, BrandWordmark } from "@/components/brand"
 import { usePrivacy } from "@/components/privacy-provider"
 import { ResponsiveDialog } from "@/components/responsive-dialog"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -37,17 +38,6 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-function BrandMark() {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-8 shrink-0 items-center justify-center rounded-[2px] border border-sidebar-foreground bg-sidebar-primary font-display text-lg leading-none text-sidebar-primary-foreground"
-    >
-      B
-    </span>
-  )
-}
-
 function BrandLink({ compact = false }: { compact?: boolean }) {
   return (
     <Link
@@ -55,19 +45,9 @@ function BrandLink({ compact = false }: { compact?: boolean }) {
       className="flex h-12 items-center gap-2.5 rounded-[2px] px-2 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
     >
       <BrandMark />
-      <span
-        className={cn(
-          "flex min-w-0 flex-col leading-none",
-          compact ? "sr-only" : "sm:sr-only lg:not-sr-only"
-        )}
-      >
-        <span className="font-display text-[1.45rem] tracking-tight">
-          Budgex
-        </span>
-        <span className="mt-1 font-mono text-[0.5rem] font-medium tracking-[0.22em] text-sidebar-foreground/80 uppercase">
-          Personal ledger
-        </span>
-      </span>
+      <BrandWordmark
+        className={compact ? "sr-only" : "sm:sr-only lg:not-sr-only"}
+      />
     </Link>
   )
 }
@@ -267,14 +247,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-2.5 rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <BrandMark />
-            <span className="flex flex-col leading-none">
-              <span className="font-display text-[1.45rem] tracking-tight">
-                Budgex
-              </span>
-              <span className="mt-1 font-mono text-[0.5rem] font-medium tracking-[0.22em] text-muted-foreground uppercase">
-                Personal ledger
-              </span>
-            </span>
+            <BrandWordmark />
           </Link>
           <div className="flex items-center gap-1">
             <Button

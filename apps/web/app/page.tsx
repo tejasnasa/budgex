@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { BrandMark } from "@/components/brand"
 import { Stamp } from "@/components/stamp"
 import { Button } from "@/components/ui/button"
 
@@ -12,11 +13,17 @@ export default function Page() {
           className="pointer-events-none absolute inset-y-0 left-5 w-px bg-accent-text/35 sm:left-7"
         />
         <p className="font-mono text-[0.65rem] font-medium tracking-[0.22em] text-accent-text uppercase">
-          Personal ledger · No. 01
+          Statement sheet · No. 01
         </p>
-        <h1 className="font-display text-6xl leading-[0.88] tracking-[-0.02em] sm:text-7xl">
-          Budgex
-        </h1>
+        <div className="flex items-center gap-4">
+          <BrandMark className="size-11 sm:size-14" />
+          <h1 className="font-display text-5xl leading-[0.88] tracking-[-0.02em] sm:text-7xl">
+            budgex
+            <span aria-hidden="true" className="text-accent-text">
+              .
+            </span>
+          </h1>
+        </div>
         <div aria-hidden="true" className="flex flex-col gap-[3px]">
           <div className="h-[2px] w-full bg-foreground/80" />
           <div className="h-px w-full bg-foreground/40" />
