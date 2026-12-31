@@ -402,7 +402,7 @@ export async function getDashboardSummary(
     .filter((a) => a.currency === overview.homeCurrency)
     .reduce((sum, a) => sum + a.balance, BigInt(0))
 
-  const hasBudgets = overview.lines.some((line) => line.hasBudget)
+  const hasBudgets = overview.totals.effectiveLimit > BigInt(0)
   const reservedBillsAndGoals = reservedBills + reservedGoals
   const safeToSpend = calculateSafeToSpend({
     spendingAccountsBalance,

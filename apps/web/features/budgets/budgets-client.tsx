@@ -85,6 +85,10 @@ export function BudgetsClient({
   }
 
   async function toggleRollover(line: BudgetLineDto, nextRollover: boolean) {
+    if (!line.hasBudget || line.limit <= 0) {
+      setNotice(`Set a monthly limit for ${line.categoryName} before enabling rollover.`)
+      return
+    }
     setPendingId(line.categoryId)
     const res = await upsertBudgetAction({
       categoryId: line.categoryId,
@@ -220,14 +224,25 @@ export function BudgetsClient({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <div
+                    className="flex items-center gap-2 text-xs text-muted-foreground"
+                    title={
+                      !line.hasBudget || line.limit <= 0
+                        ? "Set a monthly limit first"
+                        : undefined
+                    }
+                  >
                     <Switch
                       checked={line.rollover}
                       onCheckedChange={(checked) =>
                         toggleRollover(line, checked)
                       }
                       aria-label={`Rollover for ${line.categoryName}`}
-                      disabled={pendingId === line.categoryId}
+                      disabled={
+                        pendingId === line.categoryId ||
+                        !line.hasBudget ||
+                        line.limit <= 0
+                      }
                     />
                     <span>Rollover</span>
                   </div>
