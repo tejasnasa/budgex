@@ -31,3 +31,27 @@ export {
   type BudgetPeriod,
   type SafeToSpendResult,
 } from "./budget"
+export {
+  calculateGoalProgress,
+  calculateRoundUp,
+  type GoalContributionSample,
+  type GoalProgressInput,
+  type GoalProgressResult,
+} from "./goals"
+export {
+  detectSubscriptions,
+  dueOccurrencesBetween,
+  occurrenceDateAtStep,
+  type DetectedSubscription,
+  type DueOccurrencesInput,
+  type RecurringFrequency,
+  type SubscriptionCandidateInput,
+} from "./recurring"
+export {
+  calculateDebtPayoffPlan,
+  compareDebtStrategies,
+  type DebtInput,
+  type DebtMonthSummary,
+  type DebtPayoffResult,
+  type DebtStrategy,
+} from "./debt"

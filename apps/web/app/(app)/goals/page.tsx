@@ -1,15 +1,34 @@
-﻿import { RiFlag2Line } from "@remixicon/react"
+﻿import { todayInTimezone } from "@budgex/core"
 
-import { SectionPlaceholder } from "@/components/section-placeholder"
+import { GoalsClient } from "@/features/planning/goals-client"
+import { requireActiveContext } from "@/server/page-auth"
+import { listGoals } from "@/server/services/goals"
 
-export default function Page() {
+export default async function GoalsPage() {
+  const { ctx, workspace } = await requireActiveContext()
+  const today = todayInTimezone(workspace.timezone)
+  const goals = await listGoals(ctx, today)
+
   return (
-    <SectionPlaceholder
-      title="Goals"
-      description="Save toward the things that matter and track contributions."
-      icon={<RiFlag2Line />}
-      emptyTitle="No goals yet"
-      emptyDescription="Goals arrive with the data layer and connect to your savings."
+    <GoalsClient
+      homeCurrency={workspace.homeCurrency}
+      today={today}
+      goals={goals.map((g) => ({
+        id: g.id,
+        name: g.name,
+        currency: g.currency,
+        targetAmount: Number(g.targetAmount),
+        contributedAmount: Number(g.contributedAmount),
+        remainingAmount: Number(g.progress.remainingAmount),
+        percentComplete: g.progress.percentComplete,
+        isMet: g.progress.isMet,
+        deadline: g.deadline,
+        projectedDate: g.progress.projectedDate,
+        plannedMonthly: Number(g.plannedMonthly),
+        roundUpMultiple: Number(g.roundUpMultiple),
+        status: g.status,
+        note: g.note,
+      }))}
     />
   )
 }

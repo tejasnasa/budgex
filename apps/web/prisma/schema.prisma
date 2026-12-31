@@ -41,6 +41,28 @@ enum TransactionStatus {
   POSTED
 }
 
+enum GoalStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum RecurringFrequency {
+  DAILY
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum RecurringOccurrenceStatus {
+  UPCOMING
+  DUE
+  PAID
+  SKIPPED
+}
+
 model User {
   id            String   @id
   name          String
@@ -126,6 +148,10 @@ model Workspace {
   payees            Payee[]
   tags              Tag[]
   savedViews        SavedView[]
+  goals             Goal[]
+  recurringRules    RecurringRule[]
+  debts             Debt[]
+  subscriptions     Subscription[]
 
   @@map("workspaces")
 }
@@ -173,8 +199,10 @@ model FinancialAccount {
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
 
-  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  transactions Transaction[]
+  workspace      Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  transactions   Transaction[]
+  recurringRules RecurringRule[]
+  debts          Debt[]
 
   @@unique([workspaceId, name])
   @@index([workspaceId, archivedAt])
@@ -209,10 +237,11 @@ model Category {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  workspace Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  group     CategoryGroup?     @relation(fields: [groupId], references: [id], onDelete: SetNull)
-  splits    TransactionSplit[]
-  budgets   Budget[]
+  workspace      Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  group          CategoryGroup?     @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  splits         TransactionSplit[]
+  budgets        Budget[]
+  recurringRules RecurringRule[]
 
   @@unique([workspaceId, name])
   @@index([workspaceId, archivedAt])
@@ -268,12 +297,13 @@ model Transaction {
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 
-  workspace Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  account   FinancialAccount   @relation(fields: [accountId], references: [id], onDelete: Restrict)
-  payee     Payee?             @relation(fields: [payeeId], references: [id], onDelete: SetNull)
-  createdBy User?              @relation("CreatedTransactions", fields: [createdById], references: [id], onDelete: SetNull)
-  splits    TransactionSplit[]
-  tags      TransactionTag[]
+  workspace            Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  account              FinancialAccount      @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  payee                Payee?                @relation(fields: [payeeId], references: [id], onDelete: SetNull)
+  createdBy            User?                 @relation("CreatedTransactions", fields: [createdById], references: [id], onDelete: SetNull)
+  splits               TransactionSplit[]
+  tags                 TransactionTag[]
+  recurringOccurrences RecurringOccurrence[]
 
   @@index([workspaceId, date, id])
   @@index([workspaceId, accountId, date])
@@ -348,4 +378,127 @@ model EmailSuppression {
   createdAt DateTime @default(now())
 
   @@map("email_suppressions")
+}
+
+model Goal {
+  id              String     @id @default(cuid())
+  workspaceId     String
+  name            String
+  currency        String     @db.Char(3)
+  targetAmount    BigInt
+  deadline        DateTime?  @db.Date
+  status          GoalStatus @default(ACTIVE)
+  plannedMonthly  BigInt     @default(0)
+  roundUpMultiple BigInt     @default(0)
+  note            String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  workspace     Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contributions GoalContribution[]
+
+  @@index([workspaceId, status])
+  @@map("goals")
+}
+
+model GoalContribution {
+  id        String   @id @default(cuid())
+  goalId    String
+  amount    BigInt
+  date      DateTime @db.Date
+  source    String   @default("MANUAL")
+  note      String?
+  createdAt DateTime @default(now())
+
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId, date])
+  @@map("goal_contributions")
+}
+
+model RecurringRule {
+  id           String             @id @default(cuid())
+  workspaceId  String
+  accountId    String
+  categoryId   String?
+  type         TransactionType    @default(EXPENSE)
+  name         String
+  payeeName    String?
+  amount       BigInt
+  currency     String             @db.Char(3)
+  frequency    RecurringFrequency
+  interval     Int                @default(1)
+  anchorDate   DateTime           @db.Date
+  endDate      DateTime?          @db.Date
+  autoPost     Boolean            @default(false)
+  active       Boolean            @default(true)
+  note         String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  workspace   Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  account     FinancialAccount      @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  category    Category?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  occurrences RecurringOccurrence[]
+
+  @@index([workspaceId, active, anchorDate])
+  @@map("recurring_rules")
+}
+
+model RecurringOccurrence {
+  id            String                    @id @default(cuid())
+  ruleId        String
+  dueDate       DateTime                  @db.Date
+  amount        BigInt
+  status        RecurringOccurrenceStatus @default(UPCOMING)
+  transactionId String?
+  paidAt        DateTime?
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+
+  rule        RecurringRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  transaction Transaction?  @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@unique([ruleId, dueDate])
+  @@index([status, dueDate])
+  @@map("recurring_occurrences")
+}
+
+model Debt {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  accountId      String?
+  name           String
+  currency       String   @db.Char(3)
+  balance        BigInt
+  aprBps         Int      @default(0)
+  minimumPayment BigInt
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  workspace Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  account   FinancialAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+  @@map("debts")
+}
+
+model Subscription {
+  id            String             @id @default(cuid())
+  workspaceId   String
+  payeeName     String
+  currency      String             @db.Char(3)
+  amount        BigInt
+  frequency     RecurringFrequency @default(MONTHLY)
+  nextDueDate   DateTime?          @db.Date
+  active        Boolean            @default(true)
+  confirmedAt   DateTime           @default(now())
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, payeeName, currency])
+  @@index([workspaceId, active])
+  @@map("subscriptions")
 }

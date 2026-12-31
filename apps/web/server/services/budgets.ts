@@ -13,6 +13,12 @@ import { assertCanWrite } from "@/server/context"
 import { getDb } from "@/server/db"
 import { NotFoundError, ValidationError } from "@/server/errors"
 import { listAccountsWithBalances } from "./accounts"
+import { getPlannedGoalReserve, listGoals } from "./goals"
+import {
+  getReservedBillsTotal,
+  listBillOccurrences,
+  syncRecurringOccurrences,
+} from "./recurring"
 import { listTransactions, parseCalendarDate } from "./transactions"
 
 const SPENDING_ACCOUNT_TYPES = new Set(["CASH", "BANK", "WALLET"])
@@ -340,6 +346,28 @@ export async function getDashboardSummary(
       }),
     ])
 
+  await syncRecurringOccurrences(ctx, {
+    referenceDate,
+    lookaheadDays: 45,
+  })
+
+  const [reservedBills, reservedGoals, upcomingBills, goals] =
+    await Promise.all([
+      getReservedBillsTotal(
+        ctx,
+        overview.homeCurrency,
+        overview.period.start,
+        overview.period.end
+      ),
+      getPlannedGoalReserve(ctx, overview.homeCurrency),
+      listBillOccurrences(ctx, {
+        from: overview.period.start,
+        to: overview.period.end,
+        referenceDate,
+      }),
+      listGoals(ctx, referenceDate),
+    ])
+
   const periodIncomeExpense = await getDb().transaction.groupBy({
     by: ["type"],
     where: {
@@ -375,10 +403,12 @@ export async function getDashboardSummary(
     .reduce((sum, a) => sum + a.balance, BigInt(0))
 
   const hasBudgets = overview.lines.some((line) => line.hasBudget)
+  const reservedBillsAndGoals = reservedBills + reservedGoals
   const safeToSpend = calculateSafeToSpend({
     spendingAccountsBalance,
     budgetRemaining: overview.totals.remaining,
     hasBudgets,
+    reservedBillsAndGoals,
     daysRemaining: overview.period.remainingDays,
   })
 
@@ -395,6 +425,12 @@ export async function getDashboardSummary(
     netSaved: income - spending,
     totalBalance,
     safeToSpend,
+    reservedBills,
+    reservedGoals,
+    upcomingBills: upcomingBills
+      .filter((b) => b.status === "OVERDUE" || b.status === "DUE" || b.status === "UPCOMING")
+      .slice(0, 4),
+    activeGoals: goals.filter((g) => g.status === "ACTIVE").slice(0, 3),
     budgetTotals: overview.totals,
     budgetLines: overview.lines.filter((line) => line.hasBudget).slice(0, 6),
     topCategories,

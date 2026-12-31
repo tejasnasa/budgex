@@ -1,15 +1,26 @@
-﻿import { RiHandCoinLine } from "@remixicon/react"
+﻿import { todayInTimezone } from "@budgex/core"
 
-import { SectionPlaceholder } from "@/components/section-placeholder"
+import { DebtsClient } from "@/features/planning/debts-client"
+import { requireActiveContext } from "@/server/page-auth"
+import { listDebts } from "@/server/services/debts"
 
-export default function Page() {
+export default async function DebtsPage() {
+  const { ctx, workspace } = await requireActiveContext()
+  const startDate = todayInTimezone(workspace.timezone)
+  const debts = await listDebts(ctx)
+
   return (
-    <SectionPlaceholder
-      title="Debts"
-      description="What you owe and what is owed to you, with a payoff plan."
-      icon={<RiHandCoinLine />}
-      emptyTitle="No debts yet"
-      emptyDescription="Debts arrive once accounts and transactions exist."
+    <DebtsClient
+      homeCurrency={workspace.homeCurrency}
+      startDate={startDate}
+      debts={debts.map((d) => ({
+        id: d.id,
+        name: d.name,
+        currency: d.currency,
+        balance: Number(d.balance),
+        aprBps: d.aprBps,
+        minimumPayment: Number(d.minimumPayment),
+      }))}
     />
   )
 }

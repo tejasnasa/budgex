@@ -30,6 +30,11 @@ interface Fixtures {
   sessionId: string
   savedViewId: string
   budgetId: string
+  goalId: string
+  recurringId: string
+  occurrenceId: string
+  subscriptionId: string
+  debtId: string
 }
 
 async function buildFixtures() {
@@ -76,6 +81,53 @@ async function buildFixtures() {
       rollover: false,
     },
   })
+  const bGoal = await prisma.goal.create({
+    data: {
+      workspaceId: b.workspace.id,
+      name: "Private goal",
+      currency: "INR",
+      targetAmount: BigInt(100000),
+    },
+  })
+  const bRecurring = await prisma.recurringRule.create({
+    data: {
+      workspaceId: b.workspace.id,
+      accountId: bAccount.id,
+      categoryId: bCategory.id,
+      name: "Private rent",
+      amount: BigInt(200000),
+      currency: "INR",
+      frequency: "MONTHLY",
+      anchorDate: new Date("2026-12-01T00:00:00.000Z"),
+    },
+  })
+  const bOccurrence = await prisma.recurringOccurrence.create({
+    data: {
+      ruleId: bRecurring.id,
+      dueDate: new Date("2026-12-01T00:00:00.000Z"),
+      amount: BigInt(200000),
+      status: "DUE",
+    },
+  })
+  const bSubscription = await prisma.subscription.create({
+    data: {
+      workspaceId: b.workspace.id,
+      payeeName: "Private Stream",
+      currency: "INR",
+      amount: BigInt(49900),
+      frequency: "MONTHLY",
+    },
+  })
+  const bDebt = await prisma.debt.create({
+    data: {
+      workspaceId: b.workspace.id,
+      name: "Private card",
+      currency: "INR",
+      balance: BigInt(500000),
+      aprBps: 2400,
+      minimumPayment: BigInt(25000),
+    },
+  })
   const bSessions = await prisma.session.findMany({
     where: { userId: b.user.id },
   })
@@ -98,6 +150,11 @@ async function buildFixtures() {
       sessionId: bSession.id,
       savedViewId: bSavedView.id,
       budgetId: bBudget.id,
+      goalId: bGoal.id,
+      recurringId: bRecurring.id,
+      occurrenceId: bOccurrence.id,
+      subscriptionId: bSubscription.id,
+      debtId: bDebt.id,
     } satisfies Fixtures,
   }
 }
@@ -170,6 +227,11 @@ describe("API access and isolation", () => {
       session: fixtures.sessionId,
       savedView: fixtures.savedViewId,
       budget: fixtures.budgetId,
+      goal: fixtures.goalId,
+      recurring: fixtures.recurringId,
+      occurrence: fixtures.occurrenceId,
+      subscription: fixtures.subscriptionId,
+      debt: fixtures.debtId,
     }
 
     const idRoutes = API_ROUTES.filter((route) => route.path.includes(":id"))

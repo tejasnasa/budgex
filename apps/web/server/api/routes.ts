@@ -29,6 +29,21 @@ import {
   updateCategory,
 } from "@/server/services/categories"
 import {
+  createDebt,
+  deleteDebt,
+  getDebtPlan,
+  updateDebt,
+} from "@/server/services/debts"
+import {
+  addGoalContribution,
+  createGoal,
+  deleteGoal,
+  deleteGoalContribution,
+  getGoal,
+  listGoals,
+  updateGoal,
+} from "@/server/services/goals"
+import {
   createSavedView,
   deleteSavedView,
   ensurePayee,
@@ -37,6 +52,18 @@ import {
   listSavedViews,
   listTags,
 } from "@/server/services/payees-tags"
+import {
+  confirmSubscription,
+  createRecurringRule,
+  deleteRecurringRule,
+  deleteSubscription,
+  listBillOccurrences,
+  listRecurringRules,
+  listSubscriptions,
+  markOccurrencePaid,
+  skipOccurrence,
+  updateRecurringRule,
+} from "@/server/services/recurring"
 import {
   getProfile,
   listSessions,
@@ -67,6 +94,11 @@ export type ApiResource =
   | "tag"
   | "savedView"
   | "budget"
+  | "goal"
+  | "recurring"
+  | "occurrence"
+  | "subscription"
+  | "debt"
 
 export type ApiAccess =
   | { kind: "self"; resource?: "session" }
@@ -85,6 +117,11 @@ export interface IsolationFixtures {
   sessionId: string
   savedViewId: string
   budgetId: string
+  goalId: string
+  recurringId: string
+  occurrenceId: string
+  subscriptionId: string
+  debtId: string
 }
 
 export interface ApiHandlerInput<TBody> {
@@ -747,5 +784,308 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
         transaction: await duplicateTransaction(ctx, params.id ?? "", input?.date),
       }
     },
+  },
+  // Goals
+  {
+    method: "GET",
+    path: "/goals",
+    access: { kind: "workspace", resource: "goal", write: false },
+    handler: async ({ ctx }) => ({ goals: await listGoals(ctx) }),
+  },
+  {
+    method: "POST",
+    path: "/goals",
+    access: { kind: "workspace", resource: "goal", write: true },
+    status: 201,
+    body: z.object({
+      name: z.string().trim().min(1).max(120),
+      targetAmount: positiveAmount,
+      currency: currency.optional(),
+      deadline: calendarDate.nullable().optional(),
+      plannedMonthly: amount.optional(),
+      roundUpMultiple: amount.optional(),
+      note: z.string().trim().max(500).nullable().optional(),
+    }),
+    handler: async ({ ctx, body }) => {
+      const input = body as {
+        name: string
+        targetAmount: bigint
+        currency?: string
+        deadline?: string | null
+        plannedMonthly?: bigint
+        roundUpMultiple?: bigint
+        note?: string | null
+      }
+      return { goal: await createGoal(ctx, input) }
+    },
+  },
+  {
+    method: "GET",
+    path: "/goals/:id",
+    access: { kind: "workspace", resource: "goal", write: false },
+    handler: async ({ ctx, params }) => ({ goal: await getGoal(ctx, params.id ?? "") }),
+  },
+  {
+    method: "PATCH",
+    path: "/goals/:id",
+    access: { kind: "workspace", resource: "goal", write: true },
+    probeBody: { name: "Taken" },
+    body: z.object({
+      name: z.string().trim().min(1).max(120).optional(),
+      targetAmount: positiveAmount.optional(),
+      deadline: calendarDate.nullable().optional(),
+      status: z.enum(["ACTIVE", "PAUSED", "COMPLETED"]).optional(),
+      plannedMonthly: amount.optional(),
+      roundUpMultiple: amount.optional(),
+      note: z.string().trim().max(500).nullable().optional(),
+    }),
+    handler: async ({ ctx, params, body }) => {
+      const input = body as {
+        name?: string
+        targetAmount?: bigint
+        deadline?: string | null
+        status?: "ACTIVE" | "PAUSED" | "COMPLETED"
+        plannedMonthly?: bigint
+        roundUpMultiple?: bigint
+        note?: string | null
+      }
+      return { goal: await updateGoal(ctx, params.id ?? "", input) }
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/goals/:id",
+    access: { kind: "workspace", resource: "goal", write: true },
+    handler: async ({ ctx, params }) => deleteGoal(ctx, params.id ?? ""),
+  },
+  {
+    method: "POST",
+    path: "/goals/:id/contributions",
+    access: { kind: "workspace", resource: "goal", write: true },
+    status: 201,
+    probeBody: { amount: 100, date: "2026-12-31" },
+    body: z.object({
+      amount,
+      date: calendarDate,
+      source: z.string().trim().max(40).optional(),
+      note: z.string().trim().max(500).nullable().optional(),
+    }),
+    handler: async ({ ctx, params, body }) => {
+      const input = body as {
+        amount: bigint
+        date: string
+        source?: string
+        note?: string | null
+      }
+      return {
+        contribution: await addGoalContribution(ctx, params.id ?? "", input),
+      }
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/goals/:id/contributions/:contributionId",
+    access: { kind: "workspace", resource: "goal", write: true },
+    handler: async ({ ctx, params }) =>
+      deleteGoalContribution(ctx, params.id ?? "", params.contributionId ?? ""),
+  },
+  // Recurring & Bills
+  {
+    method: "GET",
+    path: "/recurring",
+    access: { kind: "workspace", resource: "recurring", write: false },
+    handler: async ({ ctx }) => ({ rules: await listRecurringRules(ctx) }),
+  },
+  {
+    method: "POST",
+    path: "/recurring",
+    access: { kind: "workspace", resource: "recurring", write: true },
+    status: 201,
+    body: z.object({
+      name: z.string().trim().min(1).max(120),
+      accountId: z.string().min(1),
+      categoryId: z.string().min(1).nullable().optional(),
+      type: z.enum(["EXPENSE", "INCOME"]).optional(),
+      payeeName: z.string().trim().max(120).nullable().optional(),
+      amount: positiveAmount,
+      frequency: z.enum([
+        "DAILY",
+        "WEEKLY",
+        "BIWEEKLY",
+        "MONTHLY",
+        "QUARTERLY",
+        "YEARLY",
+      ]),
+      interval: z.number().int().min(1).max(52).optional(),
+      anchorDate: calendarDate,
+      endDate: calendarDate.nullable().optional(),
+      autoPost: z.boolean().optional(),
+      note: z.string().trim().max(500).nullable().optional(),
+    }),
+    foreignBody: (fixtures) => ({
+      name: "Foreign bill",
+      accountId: fixtures.accountId,
+      amount: 100,
+      frequency: "MONTHLY",
+      anchorDate: "2026-12-01",
+    }),
+    handler: async ({ ctx, body }) => {
+      const input = body as Parameters<typeof createRecurringRule>[1]
+      return { rule: await createRecurringRule(ctx, input) }
+    },
+  },
+  {
+    method: "PATCH",
+    path: "/recurring/:id",
+    access: { kind: "workspace", resource: "recurring", write: true },
+    probeBody: { name: "Taken" },
+    body: z.object({
+      name: z.string().trim().min(1).max(120).optional(),
+      amount: positiveAmount.optional(),
+      active: z.boolean().optional(),
+      autoPost: z.boolean().optional(),
+      endDate: calendarDate.nullable().optional(),
+      categoryId: z.string().min(1).nullable().optional(),
+      note: z.string().trim().max(500).nullable().optional(),
+    }),
+    handler: async ({ ctx, params, body }) => {
+      const input = body as Parameters<typeof updateRecurringRule>[2]
+      return { rule: await updateRecurringRule(ctx, params.id ?? "", input) }
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/recurring/:id",
+    access: { kind: "workspace", resource: "recurring", write: true },
+    handler: async ({ ctx, params }) =>
+      deleteRecurringRule(ctx, params.id ?? ""),
+  },
+  {
+    method: "GET",
+    path: "/bills",
+    access: { kind: "workspace", resource: "occurrence", write: false },
+    handler: async ({ ctx, request }) => {
+      const url = new URL(request.url)
+      return {
+        bills: await listBillOccurrences(ctx, {
+          from: url.searchParams.get("from") ?? undefined,
+          to: url.searchParams.get("to") ?? undefined,
+        }),
+      }
+    },
+  },
+  {
+    method: "POST",
+    path: "/bills/:id/pay",
+    access: { kind: "workspace", resource: "occurrence", write: true },
+    probeBody: {},
+    body: z.object({ transactionId: z.string().min(1).optional() }).optional(),
+    handler: async ({ ctx, params, body }) => {
+      const input = body as { transactionId?: string } | undefined
+      return {
+        occurrence: await markOccurrencePaid(ctx, params.id ?? "", input),
+      }
+    },
+  },
+  {
+    method: "POST",
+    path: "/bills/:id/skip",
+    access: { kind: "workspace", resource: "occurrence", write: true },
+    probeBody: {},
+    handler: async ({ ctx, params }) => ({
+      occurrence: await skipOccurrence(ctx, params.id ?? ""),
+    }),
+  },
+  // Subscriptions
+  {
+    method: "GET",
+    path: "/subscriptions",
+    access: { kind: "workspace", resource: "subscription", write: false },
+    handler: async ({ ctx }) => listSubscriptions(ctx),
+  },
+  {
+    method: "POST",
+    path: "/subscriptions",
+    access: { kind: "workspace", resource: "subscription", write: true },
+    status: 201,
+    body: z.object({
+      payeeName: z.string().trim().min(1).max(120),
+      currency: currency.optional(),
+      amount: positiveAmount,
+      frequency: z
+        .enum(["DAILY", "WEEKLY", "BIWEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"])
+        .optional(),
+      nextDueDate: calendarDate.nullable().optional(),
+    }),
+    handler: async ({ ctx, body }) => {
+      const input = body as Parameters<typeof confirmSubscription>[1]
+      return { subscription: await confirmSubscription(ctx, input) }
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/subscriptions/:id",
+    access: { kind: "workspace", resource: "subscription", write: true },
+    handler: async ({ ctx, params }) =>
+      deleteSubscription(ctx, params.id ?? ""),
+  },
+  // Debts
+  {
+    method: "GET",
+    path: "/debts",
+    access: { kind: "workspace", resource: "debt", write: false },
+    handler: async ({ ctx, request }) => {
+      const url = new URL(request.url)
+      const extraParam = url.searchParams.get("extraMonthlyPayment")
+      const extra = extraParam ? BigInt(extraParam) : BigInt(0)
+      return getDebtPlan(ctx, extra)
+    },
+  },
+  {
+    method: "POST",
+    path: "/debts",
+    access: { kind: "workspace", resource: "debt", write: true },
+    status: 201,
+    body: z.object({
+      name: z.string().trim().min(1).max(120),
+      accountId: z.string().min(1).nullable().optional(),
+      currency: currency.optional(),
+      balance: positiveAmount,
+      aprBps: z.number().int().min(0).max(10000),
+      minimumPayment: amount,
+    }),
+    foreignBody: (fixtures) => ({
+      name: "Foreign debt",
+      accountId: fixtures.accountId,
+      balance: 1000,
+      aprBps: 1200,
+      minimumPayment: 100,
+    }),
+    handler: async ({ ctx, body }) => {
+      const input = body as Parameters<typeof createDebt>[1]
+      return { debt: await createDebt(ctx, input) }
+    },
+  },
+  {
+    method: "PATCH",
+    path: "/debts/:id",
+    access: { kind: "workspace", resource: "debt", write: true },
+    probeBody: { name: "Taken" },
+    body: z.object({
+      name: z.string().trim().min(1).max(120).optional(),
+      balance: positiveAmount.optional(),
+      aprBps: z.number().int().min(0).max(10000).optional(),
+      minimumPayment: amount.optional(),
+    }),
+    handler: async ({ ctx, params, body }) => {
+      const input = body as Parameters<typeof updateDebt>[2]
+      return { debt: await updateDebt(ctx, params.id ?? "", input) }
+    },
+  },
+  {
+    method: "DELETE",
+    path: "/debts/:id",
+    access: { kind: "workspace", resource: "debt", write: true },
+    handler: async ({ ctx, params }) => deleteDebt(ctx, params.id ?? ""),
   },
 ]

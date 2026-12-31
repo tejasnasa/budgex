@@ -43,6 +43,9 @@ export default async function DashboardPage() {
     summary.safeToSpend.spendingAccountsBalance
   )
   const budgetRemaining = safeBigIntToNumber(summary.safeToSpend.budgetRemaining)
+  const reservedBillsAndGoals = safeBigIntToNumber(
+    summary.safeToSpend.reservedBillsAndGoals
+  )
   const topCategoryTotal = summary.topCategories.reduce(
     (sum, cat) => sum + safeBigIntToNumber(cat.spent),
     0
@@ -100,7 +103,7 @@ export default async function DashboardPage() {
                 </span>
               )}
             </p>
-            <dl className="mt-auto grid grid-cols-1 gap-2 border-t border-border pt-3 font-mono text-xs sm:grid-cols-3 sm:gap-3">
+            <dl className="mt-auto grid grid-cols-1 gap-2 border-t border-border pt-3 font-mono text-xs sm:grid-cols-4 sm:gap-3">
               <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
                 <dt className="text-[0.58rem] tracking-[0.16em] text-muted-foreground uppercase">
                   Spending accounts
@@ -115,6 +118,14 @@ export default async function DashboardPage() {
                 </dt>
                 <dd className="font-medium">
                   <Money amountMinor={budgetRemaining} currency={currency} />
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
+                <dt className="text-[0.58rem] tracking-[0.16em] text-muted-foreground uppercase">
+                  Reserved
+                </dt>
+                <dd className="font-medium">
+                  <Money amountMinor={reservedBillsAndGoals} currency={currency} />
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
