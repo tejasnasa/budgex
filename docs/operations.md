@@ -87,11 +87,11 @@ The repository branch is `main`. The Vercel CLI is linked from the repository ro
    pnpm --filter web db:check
    ```
    Take a backup before any migration that changes data or columns (see below). Prefer expand/contract migrations that keep the currently deployed app working during rollout.
-3. Deploy the production build from the repository root:
+3. Deploy the production build. Vercel Git auto-deploy is enabled with `main` as the production branch, so pushing to `main` builds `apps/web` and publishes `https://budgex.vercel.app`. Confirm the deployment commit SHA matches the pushed commit. For an immediate manual release from the repository root:
    ```bash
-   vercel --prod --yes
+   vercel --prod --yes --archive=tgz
    ```
-   Vercel builds `apps/web` with Node 24 and publishes `https://budgex.vercel.app`. The project's Git production branch is not currently set to `main`, so production releases are intentionally run with the CLI. If Git auto-deploy is enabled later, set the project's production branch to `main` in Vercel settings and verify a push deploys the intended commit.
+   Vercel builds `apps/web` with Node 24. The `--archive=tgz` flag avoids upload size limits when local artifacts are present.
 4. Verify the live service:
    ```bash
    curl -i https://budgex.vercel.app/api/health
