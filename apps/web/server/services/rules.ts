@@ -135,7 +135,9 @@ export async function previewRuleMatches(
   }
   let count = 0
   for (const tx of txs) {
-    if (ruleMatches(def, { payeeName: tx.payee?.name ?? null, note: tx.note })) {
+    if (
+      ruleMatches(def, { payeeName: tx.payee?.name ?? null, note: tx.note })
+    ) {
       count += 1
     }
   }
@@ -178,7 +180,8 @@ export async function applyRulesToPastTransactions(ctx: ServiceContext) {
     const shouldUpdateCategory =
       Boolean(result.categoryId) &&
       (tx.splits.length === 0 ||
-        (tx.splits.length === 1 && tx.splits[0]!.categoryId !== result.categoryId))
+        (tx.splits.length === 1 &&
+          tx.splits[0]!.categoryId !== result.categoryId))
 
     if (Object.keys(updateData).length === 0 && !shouldUpdateCategory) {
       continue

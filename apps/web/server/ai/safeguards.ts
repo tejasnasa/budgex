@@ -98,7 +98,9 @@ export function detectTransactionOutliers(
   }
   for (const [cat, list] of byCategory) {
     if (list.length < 4) continue
-    const sorted = list.map((x) => Math.abs(x.amountMinor)).sort((a, b) => a - b)
+    const sorted = list
+      .map((x) => Math.abs(x.amountMinor))
+      .sort((a, b) => a - b)
     const median = sorted[Math.floor(sorted.length / 2)] ?? 0
     if (median <= 0) continue
     for (const item of list) {
@@ -137,9 +139,13 @@ export function parseQuickEntryDeterministic(
   categoryHint: string | null
 } {
   const lower = raw.toLowerCase()
-  const amountMatch = raw.match(/(?:₹|rs\.?|\$|eur)?\s*(\d[\d,]*(?:\.\d{1,2})?)/i)
+  const amountMatch = raw.match(
+    /(?:₹|rs\.?|\$|eur)?\s*(\d[\d,]*(?:\.\d{1,2})?)/i
+  )
   const amountText = amountMatch?.[1]?.replace(/,/g, "") ?? ""
-  const isIncome = /\b(salary|refund|received|income|bonus|cashback)\b/i.test(raw)
+  const isIncome = /\b(salary|refund|received|income|bonus|cashback)\b/i.test(
+    raw
+  )
 
   let date = todayIso
   if (/\byesterday\b/i.test(raw)) {

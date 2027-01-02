@@ -6,9 +6,11 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Budgex",
     description: "Personal budget tracker, bills, goals, and forecasting.",
     start_url: "/dashboard",
+    scope: "/",
     display: "standalone",
+    orientation: "portrait-primary",
     background_color: "#09090b",
-    theme_color: "#16a34a",
+    theme_color: "#7c3aed",
     icons: [
       {
         src: "/favicon.ico",

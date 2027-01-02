@@ -73,7 +73,10 @@ describe("auth error messages", () => {
       "Too many attempts"
     )
     expect(
-      authErrorMessage({ code: "SOMETHING_ELSE", message: "Raw error" }, "fallback")
+      authErrorMessage(
+        { code: "SOMETHING_ELSE", message: "Raw error" },
+        "fallback"
+      )
     ).toBe("fallback")
     expect(authErrorMessage(null, "fallback")).toBe("fallback")
   })
@@ -108,7 +111,9 @@ describe("error responses", () => {
   it("maps typed errors to status codes and hides unknown internals", () => {
     expect(toErrorResponse(new UnauthorizedError())).toMatchObject({
       status: 401,
-      body: { error: { code: "UNAUTHORIZED", message: "Sign in to continue." } },
+      body: {
+        error: { code: "UNAUTHORIZED", message: "Sign in to continue." },
+      },
     })
     expect(toErrorResponse(new ForbiddenError())).toMatchObject({
       status: 403,
@@ -118,7 +123,9 @@ describe("error responses", () => {
       status: 404,
       body: { error: { code: "NOT_FOUND", message: "Missing record" } },
     })
-    expect(toErrorResponse(new AppError("RATE_LIMITED", 429, "Slow down"))).toMatchObject({
+    expect(
+      toErrorResponse(new AppError("RATE_LIMITED", 429, "Slow down"))
+    ).toMatchObject({
       status: 429,
       body: { error: { code: "RATE_LIMITED" } },
     })

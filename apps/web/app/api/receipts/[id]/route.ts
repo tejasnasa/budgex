@@ -1,5 +1,6 @@
 import { getActiveContext } from "@/server/context"
 import { toErrorResponse } from "@/server/errors"
+import { assertSameOrigin } from "@/server/api/security"
 import {
   deleteAttachment,
   readAttachmentForDownload,
@@ -20,12 +21,14 @@ export async function GET(
   const token = new URL(request.url).searchParams.get("token") ?? ""
   try {
     const file = await readAttachmentForDownload(active.ctx, id, token)
+    const safeFileName = file.fileName.replace(/["\r\n\\]/g, "_")
     return new Response(Buffer.from(file.bytes), {
       status: 200,
       headers: {
         "content-type": file.mimeType,
-        "content-disposition": `inline; filename="${file.fileName}"`,
+        "content-disposition": `inline; filename="${safeFileName}"; filename*=UTF-8''${encodeURIComponent(safeFileName)}`,
         "x-content-type-options": "nosniff",
+        "content-security-policy": "sandbox; default-src 'none'",
         "cache-control": "private, max-age=60",
       },
     })
@@ -48,6 +51,7 @@ export async function DELETE(
   }
   const { id } = await context.params
   try {
+    assertSameOrigin(request)
     const result = await deleteAttachment(active.ctx, id)
     return Response.json(result)
   } catch (error) {

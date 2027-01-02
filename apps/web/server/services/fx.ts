@@ -5,8 +5,14 @@ import { getDb } from "@/server/db"
 import { AppError } from "@/server/errors"
 
 export const exchangeRateInputSchema = z.object({
-  base: z.string().length(3).transform((v) => v.toUpperCase()),
-  quote: z.string().length(3).transform((v) => v.toUpperCase()),
+  base: z
+    .string()
+    .length(3)
+    .transform((v) => v.toUpperCase()),
+  quote: z
+    .string()
+    .length(3)
+    .transform((v) => v.toUpperCase()),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   rate: z.number().positive(),
   source: z.enum(["MANUAL", "FEED"]).default("MANUAL"),
@@ -135,7 +141,10 @@ export async function captureNetWorthSnapshot(
     _sum: { homeAmount: true },
   })
   const sumMap = new Map(
-    txSums.map((row) => [row.accountId, Number(row._sum.homeAmount ?? BigInt(0))])
+    txSums.map((row) => [
+      row.accountId,
+      Number(row._sum.homeAmount ?? BigInt(0)),
+    ])
   )
   let assets = BigInt(0)
   let liabilities = BigInt(0)

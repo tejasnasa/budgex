@@ -16,7 +16,9 @@ test.describe("authentication screens", () => {
     }
   })
 
-  test("demo user signs in, opens settings, and signs out", async ({ page }) => {
+  test("demo user signs in, opens settings, and signs out", async ({
+    page,
+  }) => {
     await signIn(page)
     await expect(
       page.getByRole("heading", { level: 1, name: "Dashboard" })

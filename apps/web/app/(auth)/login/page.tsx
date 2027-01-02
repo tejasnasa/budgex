@@ -14,9 +14,6 @@ export default async function LoginPage({
 }) {
   const params = await searchParams
   return (
-    <LoginForm
-      next={safeNextPath(params.next)}
-      reset={params.reset === "1"}
-    />
+    <LoginForm next={safeNextPath(params.next)} reset={params.reset === "1"} />
   )
 }

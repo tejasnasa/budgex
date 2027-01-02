@@ -15,14 +15,20 @@ export async function POST(request: Request) {
   const expected = getEnv().DAILY_JOB_SECRET
   if (!expected) {
     return Response.json(
-      { error: { code: "FORBIDDEN", message: "Daily job secret is not configured." } },
+      {
+        error: {
+          code: "FORBIDDEN",
+          message: "Daily job secret is not configured.",
+        },
+      },
       { status: 403 }
     )
   }
 
   const headerSecret = request.headers.get("x-job-secret")
   const bearer = request.headers.get("authorization")
-  const token = headerSecret ?? (bearer?.startsWith("Bearer ") ? bearer.slice(7) : null)
+  const token =
+    headerSecret ?? (bearer?.startsWith("Bearer ") ? bearer.slice(7) : null)
 
   if (!secretMatches(token, expected)) {
     return Response.json(
@@ -34,3 +40,6 @@ export async function POST(request: Request) {
   const result = await runDailyJob()
   return Response.json(result)
 }
+
+// Vercel Cron invokes scheduled paths with GET.
+export const GET = POST

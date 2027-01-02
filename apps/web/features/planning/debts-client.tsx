@@ -60,7 +60,13 @@ export function DebtsClient({
   async function handleCreate(event: React.FormEvent) {
     event.preventDefault()
     const apr = Number(aprPercent)
-    if (!name.trim() || !balance || balance <= 0 || Number.isNaN(apr) || apr < 0) {
+    if (
+      !name.trim() ||
+      !balance ||
+      balance <= 0 ||
+      Number.isNaN(apr) ||
+      apr < 0
+    ) {
       setError("Enter a name, positive balance, and valid APR percentage.")
       return
     }
@@ -104,7 +110,10 @@ export function DebtsClient({
       </div>
 
       {error ? (
-        <p role="alert" className="border border-negative/40 bg-negative/10 px-3 py-2 text-sm text-negative">
+        <p
+          role="alert"
+          className="border border-negative/40 bg-negative/10 px-3 py-2 text-sm text-negative"
+        >
           {error}
         </p>
       ) : null}
@@ -156,7 +165,7 @@ export function DebtsClient({
               placeholder="2000"
             />
           </div>
-          <div className="sm:col-span-2 lg:col-span-4 flex justify-end gap-2">
+          <div className="flex justify-end gap-2 sm:col-span-2 lg:col-span-4">
             <Button
               type="button"
               variant="outline"
@@ -244,7 +253,8 @@ export function DebtsClient({
         <div className="border border-border bg-card p-8 text-center">
           <p className="text-sm font-medium">No debts tracked</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Add loans or credit cards to compare snowball and avalanche payoff plans.
+            Add loans or credit cards to compare snowball and avalanche payoff
+            plans.
           </p>
         </div>
       ) : (
@@ -280,7 +290,10 @@ export function DebtsClient({
                     router.refresh()
                   }}
                 >
-                  <RiDeleteBinLine className="size-4 text-negative" aria-hidden />
+                  <RiDeleteBinLine
+                    className="size-4 text-negative"
+                    aria-hidden
+                  />
                 </Button>
               </div>
             </div>

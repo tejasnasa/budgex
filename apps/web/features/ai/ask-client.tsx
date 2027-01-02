@@ -55,7 +55,9 @@ export function AskClient(props: {
         ])
         setQuestion("")
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not answer question.")
+        setError(
+          err instanceof Error ? err.message : "Could not answer question."
+        )
       }
     })
   }
@@ -78,9 +80,12 @@ export function AskClient(props: {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">Ask</h1>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+            Ask
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Read-only Q&amp;A and quick entry parser backed by your ledger totals.
+            Read-only Q&amp;A and quick entry parser backed by your ledger
+            totals.
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -97,7 +102,10 @@ export function AskClient(props: {
 
       <section className="space-y-3 border border-border p-4">
         <h2 className="text-sm font-medium">Type to add</h2>
-        <form onSubmit={handleQuickParse} className="flex flex-col gap-2 sm:flex-row">
+        <form
+          onSubmit={handleQuickParse}
+          className="flex flex-col gap-2 sm:flex-row"
+        >
           <Input
             value={quickText}
             onChange={(e) => setQuickText(e.target.value)}
@@ -112,12 +120,12 @@ export function AskClient(props: {
         {quickResult ? (
           <div className="border border-border bg-muted/30 p-3 text-sm">
             <p className="font-medium">
-              Draft ({quickResult.source}): {quickResult.type} {quickResult.amountText || "0"} on{" "}
-              {quickResult.date}
+              Draft ({quickResult.source}): {quickResult.type}{" "}
+              {quickResult.amountText || "0"} on {quickResult.date}
             </p>
             <p className="text-xs text-muted-foreground">
-              Account: {quickResult.accountHint ?? "Choose manually"} · Category:{" "}
-              {quickResult.categoryHint ?? "Choose manually"}
+              Account: {quickResult.accountHint ?? "Choose manually"} ·
+              Category: {quickResult.categoryHint ?? "Choose manually"}
             </p>
           </div>
         ) : null}
@@ -143,7 +151,8 @@ export function AskClient(props: {
         <div className="space-y-3">
           {messages.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Ask about spending, top categories, or flagged outliers. Every figure shown comes directly from your transactions.
+              Ask about spending, top categories, or flagged outliers. Every
+              figure shown comes directly from your transactions.
             </p>
           ) : (
             messages.map((msg) => (
@@ -153,7 +162,10 @@ export function AskClient(props: {
                 <div className="flex flex-wrap gap-3 pt-1 text-xs text-muted-foreground">
                   {msg.citations.map((c) => (
                     <span key={c.label}>
-                      {c.label}: <span className="font-mono text-foreground">{c.value}</span>
+                      {c.label}:{" "}
+                      <span className="font-mono text-foreground">
+                        {c.value}
+                      </span>
                     </span>
                   ))}
                   <span className="ml-auto uppercase">{msg.source}</span>

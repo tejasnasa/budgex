@@ -53,7 +53,9 @@ export function GoalsClient({
   const [name, setName] = React.useState("")
   const [target, setTarget] = React.useState<number | null>(null)
   const [deadline, setDeadline] = React.useState("")
-  const [plannedMonthly, setPlannedMonthly] = React.useState<number | null>(null)
+  const [plannedMonthly, setPlannedMonthly] = React.useState<number | null>(
+    null
+  )
   const [showCreate, setShowCreate] = React.useState(false)
   const [contribGoalId, setContribGoalId] = React.useState<string | null>(null)
   const [contribAmount, setContribAmount] = React.useState<number | null>(null)
@@ -125,7 +127,10 @@ export function GoalsClient({
       </div>
 
       {error ? (
-        <p role="alert" className="border border-negative/40 bg-negative/10 px-3 py-2 text-sm text-negative">
+        <p
+          role="alert"
+          className="border border-negative/40 bg-negative/10 px-3 py-2 text-sm text-negative"
+        >
           {error}
         </p>
       ) : null}
@@ -176,7 +181,7 @@ export function GoalsClient({
               placeholder="5000"
             />
           </div>
-          <div className="sm:col-span-2 flex justify-end gap-2">
+          <div className="flex justify-end gap-2 sm:col-span-2">
             <Button
               type="button"
               variant="outline"
@@ -195,7 +200,8 @@ export function GoalsClient({
         <div className="border border-border bg-card p-8 text-center">
           <p className="text-sm font-medium">No goals yet</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Create your first savings goal to track progress and reserve funds in safe-to-spend.
+            Create your first savings goal to track progress and reserve funds
+            in safe-to-spend.
           </p>
         </div>
       ) : (
@@ -211,7 +217,7 @@ export function GoalsClient({
                     <h2 className="font-heading text-base font-semibold">
                       {goal.name}
                     </h2>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                    <p className="text-xs tracking-wider text-muted-foreground uppercase">
                       {goal.status}
                       {goal.deadline ? ` · Due ${goal.deadline}` : ""}
                       {goal.projectedDate
@@ -358,7 +364,10 @@ export function GoalsClient({
                         router.refresh()
                       }}
                     >
-                      <RiDeleteBinLine className="size-4 text-negative" aria-hidden />
+                      <RiDeleteBinLine
+                        className="size-4 text-negative"
+                        aria-hidden
+                      />
                     </Button>
                   </div>
                 </div>

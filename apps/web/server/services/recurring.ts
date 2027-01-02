@@ -214,7 +214,13 @@ export async function syncRecurringOccurrences(
       })
 
       for (const occ of pending) {
-        await markOccurrencePaidInternal(ctx, rule, occ.id, occ.dueDate, occ.amount)
+        await markOccurrencePaidInternal(
+          ctx,
+          rule,
+          occ.id,
+          occ.dueDate,
+          occ.amount
+        )
       }
     }
   }
@@ -468,7 +474,8 @@ export async function listSubscriptions(ctx: ServiceContext) {
   )
 
   const suggestions = detectedAll.filter(
-    (d) => !confirmedKeys.has(`${d.currency}:${d.payeeName.toLowerCase().trim()}`)
+    (d) =>
+      !confirmedKeys.has(`${d.currency}:${d.payeeName.toLowerCase().trim()}`)
   )
 
   const yearlyTotal = confirmed
@@ -507,7 +514,8 @@ export async function confirmSubscription(
 ) {
   assertCanWrite(ctx)
   const payeeName = input.payeeName.trim()
-  if (!payeeName) throw new ValidationError({ payeeName: "Payee name is required." })
+  if (!payeeName)
+    throw new ValidationError({ payeeName: "Payee name is required." })
   if (input.amount <= BigInt(0)) {
     throw new ValidationError({ amount: "Amount must be greater than zero." })
   }
@@ -528,13 +536,17 @@ export async function confirmSubscription(
       currency,
       amount: input.amount,
       frequency: input.frequency ?? "MONTHLY",
-      nextDueDate: input.nextDueDate ? parseCalendarDate(input.nextDueDate) : null,
+      nextDueDate: input.nextDueDate
+        ? parseCalendarDate(input.nextDueDate)
+        : null,
       active: true,
     },
     update: {
       amount: input.amount,
       frequency: input.frequency ?? "MONTHLY",
-      nextDueDate: input.nextDueDate ? parseCalendarDate(input.nextDueDate) : null,
+      nextDueDate: input.nextDueDate
+        ? parseCalendarDate(input.nextDueDate)
+        : null,
       active: true,
     },
   })

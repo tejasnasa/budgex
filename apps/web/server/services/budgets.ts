@@ -118,7 +118,9 @@ export async function getBudgetOverview(
   const currentBudgetByCategory = new Map(
     currentBudgets.map((b) => [b.categoryId, b])
   )
-  const prevBudgetByCategory = new Map(prevBudgets.map((b) => [b.categoryId, b]))
+  const prevBudgetByCategory = new Map(
+    prevBudgets.map((b) => [b.categoryId, b])
+  )
 
   let totalBudgeted = BigInt(0)
   let totalEffective = BigInt(0)
@@ -428,7 +430,12 @@ export async function getDashboardSummary(
     reservedBills,
     reservedGoals,
     upcomingBills: upcomingBills
-      .filter((b) => b.status === "OVERDUE" || b.status === "DUE" || b.status === "UPCOMING")
+      .filter(
+        (b) =>
+          b.status === "OVERDUE" ||
+          b.status === "DUE" ||
+          b.status === "UPCOMING"
+      )
       .slice(0, 4),
     activeGoals: goals.filter((g) => g.status === "ACTIVE").slice(0, 3),
     budgetTotals: overview.totals,

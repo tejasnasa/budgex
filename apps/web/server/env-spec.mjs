@@ -15,6 +15,13 @@ export const envSpec = [
     required: true,
   },
   {
+    name: "DATABASE_POOL_MAX",
+    description:
+      "Maximum PostgreSQL connections per app process. Defaults to 5 on Vercel and 10 locally.",
+    example: "5",
+    required: false,
+  },
+  {
     name: "SESSION_SECRET",
     description:
       "Secret used to sign sessions. At least 32 characters. Generate one with: openssl rand -base64 32",
@@ -84,15 +91,22 @@ export const envSpec = [
   {
     name: "DAILY_JOB_SECRET",
     description:
-      "Shared secret required by POST /api/jobs/daily for scheduled maintenance.",
+      "Shared secret required by requests to /api/jobs/daily for scheduled maintenance.",
     example: "replace-with-a-long-random-secret",
     required: false,
   },
   {
     name: "RECEIPTS_DIR",
     description:
-      "Private local directory for receipt attachments when external object storage is not configured.",
+      "Private local directory for receipt attachments when local storage is used.",
     example: ".receipts",
+    required: false,
+  },
+  {
+    name: "RECEIPTS_STORAGE",
+    description:
+      "Receipt attachment storage: local or database. Defaults to database when running on Vercel, otherwise local.",
+    example: "local",
     required: false,
   },
 ]

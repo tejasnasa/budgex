@@ -92,7 +92,9 @@ export async function updateDebt(
     data: {
       ...(input.name !== undefined ? { name: input.name.trim() } : {}),
       ...(input.balance !== undefined ? { balance: input.balance } : {}),
-      ...(input.aprBps !== undefined ? { aprBps: Math.round(input.aprBps) } : {}),
+      ...(input.aprBps !== undefined
+        ? { aprBps: Math.round(input.aprBps) }
+        : {}),
       ...(input.minimumPayment !== undefined
         ? { minimumPayment: input.minimumPayment }
         : {}),

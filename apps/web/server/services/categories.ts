@@ -48,10 +48,7 @@ export async function listCategoryGroups(ctx: ServiceContext) {
   })
 }
 
-export async function createCategoryGroup(
-  ctx: ServiceContext,
-  name: string
-) {
+export async function createCategoryGroup(ctx: ServiceContext, name: string) {
   assertCanWrite(ctx)
   const trimmed = name.trim()
   if (!trimmed) {
@@ -156,10 +153,7 @@ export async function updateCategory(
   return getCategory(ctx, categoryId)
 }
 
-export async function archiveCategory(
-  ctx: ServiceContext,
-  categoryId: string
-) {
+export async function archiveCategory(ctx: ServiceContext, categoryId: string) {
   assertCanWrite(ctx)
   const result = await getDb().category.updateMany({
     where: { id: categoryId, workspaceId: ctx.workspaceId, archivedAt: null },
@@ -175,7 +169,11 @@ export async function unarchiveCategory(
 ) {
   assertCanWrite(ctx)
   const result = await getDb().category.updateMany({
-    where: { id: categoryId, workspaceId: ctx.workspaceId, archivedAt: { not: null } },
+    where: {
+      id: categoryId,
+      workspaceId: ctx.workspaceId,
+      archivedAt: { not: null },
+    },
     data: { archivedAt: null },
   })
   if (result.count === 0) throw new NotFoundError("Category not found.")

@@ -5,7 +5,14 @@ import * as ToastPrimitive from "@ui-sdk/react/toast"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { RiCloseLine, RiCheckboxCircleLine, RiInformationLine, RiErrorWarningLine, RiCloseCircleLine, RiLoaderLine } from "@remixicon/react"
+import {
+  RiCloseLine,
+  RiCheckboxCircleLine,
+  RiInformationLine,
+  RiErrorWarningLine,
+  RiCloseCircleLine,
+  RiLoaderLine,
+} from "@remixicon/react"
 
 const toast = ToastPrimitive.toast
 const createToaster = ToastPrimitive.createToaster
@@ -121,9 +128,7 @@ function ToastClose({
       )}
       {...props}
     >
-      {children ?? (
-        <RiCloseLine aria-hidden="true" />
-      )}
+      {children ?? <RiCloseLine aria-hidden="true" />}
     </ToastPrimitive.ToastClose>
   )
 }
@@ -132,33 +137,23 @@ function ToastIcon({ type }: { type: string | undefined }) {
   let icon: React.ReactNode = null
 
   if (type === "success") {
-    icon = (
-      <RiCheckboxCircleLine aria-hidden="true" />
-    )
+    icon = <RiCheckboxCircleLine aria-hidden="true" />
   }
 
   if (type === "info") {
-    icon = (
-      <RiInformationLine aria-hidden="true" />
-    )
+    icon = <RiInformationLine aria-hidden="true" />
   }
 
   if (type === "warning") {
-    icon = (
-      <RiErrorWarningLine aria-hidden="true" />
-    )
+    icon = <RiErrorWarningLine aria-hidden="true" />
   }
 
   if (type === "error") {
-    icon = (
-      <RiCloseCircleLine className="text-destructive" aria-hidden="true" />
-    )
+    icon = <RiCloseCircleLine className="text-destructive" aria-hidden="true" />
   }
 
   if (type === "loading") {
-    icon = (
-      <RiLoaderLine className="animate-spin" aria-hidden="true" />
-    )
+    icon = <RiLoaderLine className="animate-spin" aria-hidden="true" />
   }
 
   if (!icon) {

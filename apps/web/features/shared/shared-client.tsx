@@ -68,7 +68,9 @@ export function SharedClient(props: SharedOverviewProps) {
         setEmail("")
         setMessage("Invite created.")
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not invite member.")
+        setError(
+          err instanceof Error ? err.message : "Could not invite member."
+        )
       }
     })
   }
@@ -85,7 +87,9 @@ export function SharedClient(props: SharedOverviewProps) {
         await settleBalanceAction(s)
         setMessage("Settlement recorded.")
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not record settlement.")
+        setError(
+          err instanceof Error ? err.message : "Could not record settlement."
+        )
       }
     })
   }
@@ -93,9 +97,12 @@ export function SharedClient(props: SharedOverviewProps) {
   return (
     <div className="space-y-6">
       <div className="border-b border-border pb-4">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">Shared</h1>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          Shared
+        </h1>
         <p className="text-sm text-muted-foreground">
-          Members, simplified balances, settlements, and activity for {props.workspaceName}.
+          Members, simplified balances, settlements, and activity for{" "}
+          {props.workspaceName}.
         </p>
       </div>
 
@@ -106,10 +113,16 @@ export function SharedClient(props: SharedOverviewProps) {
         <h2 className="text-sm font-medium">Members &amp; balances</h2>
         <div className="divide-y divide-border text-sm">
           {props.members.map((m) => (
-            <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <div
+              key={m.id}
+              className="flex flex-wrap items-center justify-between gap-2 py-2"
+            >
               <div>
                 <p className="font-medium">
-                  {m.name} <span className="text-xs font-normal text-muted-foreground">({m.role})</span>
+                  {m.name}{" "}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    ({m.role})
+                  </span>
                 </p>
                 <p className="text-xs text-muted-foreground">{m.email}</p>
               </div>
@@ -121,7 +134,10 @@ export function SharedClient(props: SharedOverviewProps) {
         </div>
 
         {props.canInvite ? (
-          <form onSubmit={handleInvite} className="flex flex-col gap-2 border-t border-border pt-3 sm:flex-row">
+          <form
+            onSubmit={handleInvite}
+            className="flex flex-col gap-2 border-t border-border pt-3 sm:flex-row"
+          >
             <Input
               type="email"
               required
@@ -149,7 +165,9 @@ export function SharedClient(props: SharedOverviewProps) {
         {props.invites.length > 0 ? (
           <div className="border-t border-border pt-2 text-xs text-muted-foreground">
             Pending invites:{" "}
-            {props.invites.map((i) => `${i.email} (${i.role}, expires ${i.expiresAt})`).join(", ")}
+            {props.invites
+              .map((i) => `${i.email} (${i.role}, expires ${i.expiresAt})`)
+              .join(", ")}
           </div>
         ) : null}
       </section>
@@ -157,7 +175,9 @@ export function SharedClient(props: SharedOverviewProps) {
       <section className="space-y-3 border border-border p-4">
         <h2 className="text-sm font-medium">Suggested settlements</h2>
         {props.suggestedSettlements.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Everyone is settled up.</p>
+          <p className="text-sm text-muted-foreground">
+            Everyone is settled up.
+          </p>
         ) : (
           <div className="divide-y divide-border text-sm">
             {props.suggestedSettlements.map((s) => (
@@ -190,15 +210,23 @@ export function SharedClient(props: SharedOverviewProps) {
       <section className="space-y-3 border border-border p-4">
         <h2 className="text-sm font-medium">Activity log</h2>
         {props.activity.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No shared activity yet.</p>
+          <p className="text-sm text-muted-foreground">
+            No shared activity yet.
+          </p>
         ) : (
           <div className="divide-y divide-border text-xs">
             {props.activity.map((a) => (
-              <div key={a.id} className="flex flex-wrap justify-between gap-2 py-2">
+              <div
+                key={a.id}
+                className="flex flex-wrap justify-between gap-2 py-2"
+              >
                 <span>
-                  <span className="font-medium">{a.actorName}</span>: {a.summary}
+                  <span className="font-medium">{a.actorName}</span>:{" "}
+                  {a.summary}
                 </span>
-                <span className="font-mono text-muted-foreground">{a.createdAt}</span>
+                <span className="font-mono text-muted-foreground">
+                  {a.createdAt}
+                </span>
               </div>
             ))}
           </div>

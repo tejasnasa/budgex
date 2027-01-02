@@ -74,7 +74,8 @@ export async function listAccountsWithBalances(
 
   return accounts.map((account) => ({
     ...account,
-    balance: account.openingBalance + (deltaByAccount.get(account.id) ?? BigInt(0)),
+    balance:
+      account.openingBalance + (deltaByAccount.get(account.id) ?? BigInt(0)),
   }))
 }
 
@@ -94,7 +95,8 @@ export async function getAccountWithBalance(
     _sum: { amount: true },
   })
   const delta = grouped.reduce(
-    (sum, row) => sum + transactionSignedDelta(row.type, row._sum.amount ?? BigInt(0)),
+    (sum, row) =>
+      sum + transactionSignedDelta(row.type, row._sum.amount ?? BigInt(0)),
     BigInt(0)
   )
   return {
@@ -113,7 +115,10 @@ export async function reconcileAccount(
     throw new ValidationError({ date: "Use a date in YYYY-MM-DD format." })
   }
   const date = new Date(`${input.date}T00:00:00.000Z`)
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== input.date) {
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== input.date
+  ) {
     throw new ValidationError({ date: "Enter a valid calendar date." })
   }
 

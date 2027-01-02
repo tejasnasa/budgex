@@ -18,7 +18,9 @@ export function AccountDeletionCard() {
       try {
         await deleteAccountAction(confirmText)
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not delete account.")
+        setError(
+          err instanceof Error ? err.message : "Could not delete account."
+        )
       }
     })
   }
@@ -28,7 +30,8 @@ export function AccountDeletionCard() {
       <div>
         <h2 className="font-medium text-destructive">Delete account</h2>
         <p className="text-xs text-muted-foreground">
-          Export your data first. Deleting your account permanently removes your profile and personal workspaces.
+          Export your data first. Deleting your account permanently removes your
+          profile and personal workspaces.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -53,7 +56,10 @@ export function AccountDeletionCard() {
           Export JSON backup
         </Button>
       </div>
-      <form onSubmit={handleDelete} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <form
+        onSubmit={handleDelete}
+        className="flex flex-col gap-2 sm:flex-row sm:items-center"
+      >
         <Input
           value={confirmText}
           onChange={(e) => setConfirmText(e.target.value)}

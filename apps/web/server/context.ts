@@ -4,6 +4,8 @@ import { ForbiddenError } from "./errors"
 
 export type MemberRole = "OWNER" | "EDITOR" | "VIEWER"
 
+export const ACTIVE_WORKSPACE_COOKIE = "budgex_workspace"
+
 export interface ServiceContext {
   userId: string
   workspaceId: string
@@ -28,18 +30,43 @@ export interface ActiveContext {
     homeCurrency: string
     timezone: string
     monthStartDay: number
+    isDemo: boolean
+    onboardingCompletedAt: Date | null
   }
+}
+
+function readCookie(headers: Headers, name: string): string | null {
+  const raw = headers.get("cookie")
+  if (!raw) return null
+  for (const part of raw.split(";")) {
+    const [key, ...rest] = part.trim().split("=")
+    if (key === name) {
+      const value = rest.join("=")
+      if (!value) return null
+      try {
+        return decodeURIComponent(value)
+      } catch {
+        return value
+      }
+    }
+  }
+  return null
 }
 
 /** Builds the context only from a real membership; an id alone never grants access. */
 export async function getServiceContextForUser(
   userId: string
 ): Promise<ServiceContext | null> {
-  const member = await getDb().member.findFirst({
+  const members = await getDb().member.findMany({
     where: { userId },
     orderBy: { createdAt: "asc" },
-    select: { workspaceId: true, role: true },
+    select: {
+      workspaceId: true,
+      role: true,
+      workspace: { select: { isDemo: true } },
+    },
   })
+  const member = members.find((row) => !row.workspace.isDemo) ?? members[0]
   if (!member) return null
   return { userId, workspaceId: member.workspaceId, role: member.role }
 }
@@ -50,11 +77,18 @@ export async function getActiveContext(
   const session = await getAuth().api.getSession({ headers })
   if (!session) return null
 
-  const member = await getDb().member.findFirst({
+  const memberships = await getDb().member.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "asc" },
     include: { workspace: true },
   })
+  const requestedId = readCookie(headers, ACTIVE_WORKSPACE_COOKIE)
+  const member =
+    (requestedId
+      ? memberships.find((row) => row.workspaceId === requestedId)
+      : undefined) ??
+    memberships.find((row) => !row.workspace.isDemo) ??
+    memberships[0]
   if (!member) return null
 
   return {
@@ -77,6 +111,8 @@ export async function getActiveContext(
       homeCurrency: member.workspace.homeCurrency,
       timezone: member.workspace.timezone,
       monthStartDay: member.workspace.monthStartDay,
+      isDemo: member.workspace.isDemo,
+      onboardingCompletedAt: member.workspace.onboardingCompletedAt,
     },
   }
 }

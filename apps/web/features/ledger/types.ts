@@ -10,10 +10,7 @@ export type AccountTypeValue =
 
 export type CategoryKindValue = "EXPENSE" | "INCOME"
 export type TransactionTypeValue =
-  | "EXPENSE"
-  | "INCOME"
-  | "TRANSFER"
-  | "ADJUSTMENT"
+  "EXPENSE" | "INCOME" | "TRANSFER" | "ADJUSTMENT"
 export type TransactionStatusValue = "PENDING" | "POSTED"
 
 export interface AccountDto {

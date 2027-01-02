@@ -12,3 +12,6 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - resend@6.51.3
+
+overrides:
+  mysql2: 3.27.0

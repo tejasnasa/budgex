@@ -86,7 +86,9 @@ export function BudgetsClient({
 
   async function toggleRollover(line: BudgetLineDto, nextRollover: boolean) {
     if (!line.hasBudget || line.limit <= 0) {
-      setNotice(`Set a monthly limit for ${line.categoryName} before enabling rollover.`)
+      setNotice(
+        `Set a monthly limit for ${line.categoryName} before enabling rollover.`
+      )
       return
     }
     setPendingId(line.categoryId)
@@ -142,7 +144,10 @@ export function BudgetsClient({
             Budgeted
           </p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">
-            <Money amountMinor={totals.effectiveLimit} currency={homeCurrency} />
+            <Money
+              amountMinor={totals.effectiveLimit}
+              currency={homeCurrency}
+            />
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {periodStart} to {periodEnd}
@@ -206,10 +211,7 @@ export function BudgetsClient({
         {lines.map((line) => {
           const isEditing = editingId === line.categoryId
           return (
-            <div
-              key={line.categoryId}
-              className="flex flex-col gap-3 p-4"
-            >
+            <div key={line.categoryId} className="flex flex-col gap-3 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{line.categoryName}</p>
@@ -306,10 +308,7 @@ export function BudgetsClient({
                   <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
                     <span>
                       Spent{" "}
-                      <Money
-                        amountMinor={line.spent}
-                        currency={homeCurrency}
-                      />
+                      <Money amountMinor={line.spent} currency={homeCurrency} />
                     </span>
                     <span
                       className={
@@ -327,8 +326,8 @@ export function BudgetsClient({
               ) : line.spent > 0 ? (
                 <p className="text-xs text-muted-foreground tabular-nums">
                   Spent{" "}
-                  <Money amountMinor={line.spent} currency={homeCurrency} /> this
-                  period (no limit set)
+                  <Money amountMinor={line.spent} currency={homeCurrency} />{" "}
+                  this period (no limit set)
                 </p>
               ) : null}
             </div>

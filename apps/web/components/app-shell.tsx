@@ -29,11 +29,11 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer"
 import { TransactionFormDialog } from "@/features/ledger/transaction-form"
-import type {
-  AccountDto,
-  CategoryDto,
-  PayeeDto,
-} from "@/features/ledger/types"
+import type { AccountDto, CategoryDto, PayeeDto } from "@/features/ledger/types"
+import {
+  deleteDemoWorkspaceAction,
+  switchWorkspaceAction,
+} from "@/features/workspaces/actions"
 import {
   MOBILE_BAR_PATHS,
   NAV_GROUPS,
@@ -48,6 +48,7 @@ function isActive(pathname: string, href: string): boolean {
 function BrandLink({ compact = false }: { compact?: boolean }) {
   return (
     <Link
+      prefetch={false}
       href="/dashboard"
       className="flex h-12 items-center gap-2.5 rounded-[2px] px-2 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
     >
@@ -73,11 +74,12 @@ function NavLink({
 
   return (
     <Link
+      prefetch={false}
       href={item.href}
       aria-current={active ? "page" : undefined}
       title={item.label}
       className={cn(
-        "relative flex h-9 items-center gap-3 rounded-[2px] px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring",
+        "relative flex h-9 items-center gap-3 rounded-[2px] px-3.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset",
         active
           ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:bg-accent-text"
           : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
@@ -113,7 +115,7 @@ function SidebarAction({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-9 items-center gap-3 rounded-[2px] px-3.5 text-sm font-medium text-sidebar-foreground/75 transition-colors outline-none hover:bg-sidebar-accent/60 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring"
+      className="flex h-9 items-center gap-3 rounded-[2px] px-3.5 text-sm font-medium text-sidebar-foreground/75 transition-colors outline-none hover:bg-sidebar-accent/60 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset"
     >
       <span
         aria-hidden="true"
@@ -145,6 +147,12 @@ function userInitials(name: string, email: string): string {
   return (letters.join("") || "B").toUpperCase()
 }
 
+interface AppShellWorkspace {
+  id: string
+  name: string
+  isDemo: boolean
+}
+
 interface AppShellLedgerData {
   accounts: AccountDto[]
   categories: CategoryDto[]
@@ -152,13 +160,73 @@ interface AppShellLedgerData {
   today: string
 }
 
+function WorkspaceSelect({
+  current,
+  workspaces,
+  className,
+}: {
+  current: AppShellWorkspace
+  workspaces: AppShellWorkspace[]
+  className?: string
+}) {
+  const router = useRouter()
+  const [pending, startTransition] = React.useTransition()
+  const [error, setError] = React.useState<string | null>(null)
+
+  function handleChange(event: React.ChangeEvent<HTMLSelectElement>) {
+    const nextId = event.target.value
+    if (nextId === current.id) return
+    setError(null)
+    startTransition(async () => {
+      const result = await switchWorkspaceAction(nextId)
+      if (!result.ok) {
+        setError(result.error)
+        return
+      }
+      router.push("/dashboard")
+      router.refresh()
+    })
+  }
+
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
+      <label className="flex min-w-0 flex-col gap-1">
+        <span className="sr-only">Active workspace</span>
+        <select
+          aria-label="Active workspace"
+          value={current.id}
+          onChange={handleChange}
+          disabled={pending}
+          className="h-8 w-full min-w-0 border border-sidebar-border bg-sidebar px-1.5 text-xs text-sidebar-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          {workspaces.map((workspace) => (
+            <option key={workspace.id} value={workspace.id}>
+              {workspace.name}
+              {workspace.isDemo ? " (sample)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      {error ? (
+        <p role="alert" className="text-[0.65rem] text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 function AppShell({
   children,
   user,
+  workspace,
+  workspaces,
   ledger,
 }: {
   children: React.ReactNode
   user: AppShellUser
+  workspace: AppShellWorkspace
+  workspaces: AppShellWorkspace[]
   ledger?: AppShellLedgerData
 }) {
   const router = useRouter()
@@ -168,6 +236,8 @@ function AppShell({
   const [quickAddOpen, setQuickAddOpen] = React.useState(false)
   const [commandOpen, setCommandOpen] = React.useState(false)
   const [moreOpen, setMoreOpen] = React.useState(false)
+  const [deleteDemoPending, startDeleteDemo] = React.useTransition()
+  const [demoError, setDemoError] = React.useState<string | null>(null)
   const compact = collapsed
 
   React.useEffect(() => {
@@ -192,8 +262,8 @@ function AppShell({
     return () => window.removeEventListener("keydown", handleShortcut)
   }, [])
 
-  const mobileItems = MOBILE_BAR_PATHS.map(
-    (href) => NAV_ITEMS.find((item) => item.href === href)!
+  const mobileItems = MOBILE_BAR_PATHS.map((href) =>
+    NAV_ITEMS.find((item) => item.href === href)!
   )
   const privacyLabel = hidden ? "Show amounts" : "Hide amounts"
   const privacyIcon = hidden ? <RiEyeOffLine /> : <RiEyeLine />
@@ -202,6 +272,21 @@ function AppShell({
     await authClient.signOut()
     router.push("/login")
     router.refresh()
+  }
+
+  function handleDeleteDemo() {
+    setDemoError(null)
+    startDeleteDemo(async () => {
+      try {
+        await deleteDemoWorkspaceAction()
+      } catch (err) {
+        setDemoError(
+          err instanceof Error
+            ? err.message
+            : "Could not delete demo workspace."
+        )
+      }
+    })
   }
 
   return (
@@ -226,6 +311,14 @@ function AppShell({
         />
         <div className="flex h-16 shrink-0 items-center border-b border-sidebar-border px-2">
           <BrandLink compact={compact} />
+        </div>
+        <div
+          className={cn(
+            "border-b border-sidebar-border px-2 py-2",
+            compact ? "sr-only" : "sm:sr-only lg:not-sr-only"
+          )}
+        >
+          <WorkspaceSelect current={workspace} workspaces={workspaces} />
         </div>
 
         <nav
@@ -275,11 +368,12 @@ function AppShell({
 
         <div className="flex shrink-0 flex-col gap-1 border-t-[3px] border-double border-sidebar-foreground/25 p-2">
           <Link
+            prefetch={false}
             href="/settings"
             title="Profile and settings"
             aria-current={isActive(pathname, "/settings") ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-[2px] px-1.5 py-1.5 outline-none hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring",
+              "flex items-center gap-3 rounded-[2px] px-1.5 py-1.5 outline-none hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset",
               isActive(pathname, "/settings") && "bg-sidebar-accent"
             )}
           >
@@ -339,6 +433,7 @@ function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-2 border-b-2 border-foreground/80 bg-background/95 px-4 sm:hidden">
           <Link
+            prefetch={false}
             href="/dashboard"
             className="flex items-center gap-2.5 rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
@@ -360,11 +455,53 @@ function AppShell({
           </div>
         </header>
 
+        <section
+          aria-label="Workspace switcher"
+          className="flex items-center gap-2 border-b border-border bg-background px-4 py-2 sm:hidden"
+        >
+          <span className="shrink-0 font-mono text-[0.58rem] tracking-[0.12em] text-muted-foreground uppercase">
+            Workspace
+          </span>
+          <WorkspaceSelect
+            current={workspace}
+            workspaces={workspaces}
+            className="min-w-0 flex-1"
+          />
+        </section>
+
         <main
           id="main-content"
           tabIndex={-1}
           className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-6 px-4 py-6 pb-24 outline-none sm:px-6 sm:py-8 sm:pb-10"
         >
+          {workspace.isDemo ? (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-3 border border-warning/50 bg-warning/10 px-3 py-2 text-sm"
+            >
+              <div className="min-w-0">
+                <p className="font-medium">Sample ledger — demo data</p>
+                <p className="text-xs text-muted-foreground">
+                  These are sample records, separate from your personal
+                  workspace.
+                </p>
+                {demoError ? (
+                  <p role="alert" className="text-xs text-destructive">
+                    {demoError}
+                  </p>
+                ) : null}
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={deleteDemoPending}
+                onClick={handleDeleteDemo}
+              >
+                {deleteDemoPending ? "Deleting..." : "Delete demo workspace"}
+              </Button>
+            </div>
+          ) : null}
           {children}
         </main>
       </div>
@@ -380,6 +517,7 @@ function AppShell({
           return (
             <Link
               key={item.href}
+              prefetch={false}
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
@@ -413,6 +551,7 @@ function AppShell({
           return (
             <Link
               key={item.href}
+              prefetch={false}
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
@@ -457,11 +596,12 @@ function AppShell({
               return (
                 <Link
                   key={item.href}
+                  prefetch={false}
                   href={item.href}
                   onClick={() => setMoreOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex h-11 items-center gap-3 border-l-[3px] px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                    "flex h-11 items-center gap-3 border-l-[3px] px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                     active
                       ? "border-accent-text bg-secondary text-foreground"
                       : "border-transparent hover:bg-secondary/60"

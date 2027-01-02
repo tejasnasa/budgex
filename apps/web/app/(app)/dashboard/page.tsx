@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import {
   RiArrowDownLine,
   RiArrowRightSLine,
@@ -31,6 +32,9 @@ function budgetTone(status: "under" | "warning" | "over"): ProgressTone {
 
 export default async function DashboardPage() {
   const active = await requireActiveContext()
+  if (!active.workspace.onboardingCompletedAt) {
+    redirect("/onboarding")
+  }
   const summary = await getDashboardSummary(active.ctx)
   const currency = summary.homeCurrency
   const income = safeBigIntToNumber(summary.income)
@@ -42,7 +46,9 @@ export default async function DashboardPage() {
   const spendingBalance = safeBigIntToNumber(
     summary.safeToSpend.spendingAccountsBalance
   )
-  const budgetRemaining = safeBigIntToNumber(summary.safeToSpend.budgetRemaining)
+  const budgetRemaining = safeBigIntToNumber(
+    summary.safeToSpend.budgetRemaining
+  )
   const reservedBillsAndGoals = safeBigIntToNumber(
     summary.safeToSpend.reservedBillsAndGoals
   )
@@ -58,7 +64,10 @@ export default async function DashboardPage() {
         title="Dashboard"
         description={`All amounts in ${currency} · ${summary.period.remainingDays} days left in this period`}
         actions={
-          <Button variant="outline" render={<Link href="/transactions" />}>
+          <Button
+            variant="outline"
+            render={<Link prefetch={false} href="/transactions" />}
+          >
             View transactions
           </Button>
         }
@@ -125,7 +134,10 @@ export default async function DashboardPage() {
                   Reserved
                 </dt>
                 <dd className="font-medium">
-                  <Money amountMinor={reservedBillsAndGoals} currency={currency} />
+                  <Money
+                    amountMinor={reservedBillsAndGoals}
+                    currency={currency}
+                  />
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
@@ -177,6 +189,7 @@ export default async function DashboardPage() {
               </CardDescription>
             </div>
             <Link
+              prefetch={false}
               href="/budgets"
               className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
@@ -220,6 +233,7 @@ export default async function DashboardPage() {
               <CardDescription>Latest posted entries</CardDescription>
             </div>
             <Link
+              prefetch={false}
               href="/transactions"
               className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
@@ -291,7 +305,9 @@ export default async function DashboardPage() {
                     key={cat.categoryId}
                     label={cat.categoryName}
                     value={share}
-                    valueText={<Money amountMinor={spent} currency={currency} />}
+                    valueText={
+                      <Money amountMinor={spent} currency={currency} />
+                    }
                     tone="primary"
                   />
                 )
@@ -307,6 +323,7 @@ export default async function DashboardPage() {
               <CardDescription>Live derived balances</CardDescription>
             </div>
             <Link
+              prefetch={false}
               href="/accounts"
               className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
@@ -318,6 +335,7 @@ export default async function DashboardPage() {
             {summary.accounts.map((account) => (
               <Link
                 key={account.id}
+                prefetch={false}
                 href={`/accounts/${account.id}`}
                 className="flex items-center justify-between gap-3 px-6 py-3 transition-colors hover:bg-muted/40"
               >

@@ -69,11 +69,14 @@ model User {
   email         String   @unique
   emailVerified Boolean  @default(false)
   image         String?
+  twoFactorEnabled Boolean @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
   sessions               Session[]
   accounts               Account[]
+  twoFactor              TwoFactor?
+  passkeys               Passkey[]
   memberships            Member[]
   createdTransactions    Transaction[]           @relation("CreatedTransactions")
   notifications          Notification[]
@@ -137,6 +140,39 @@ model Verification {
 
   @@index([identifier])
   @@map("verifications")
+}
+
+model TwoFactor {
+  id                      String    @id @default(cuid())
+  userId                  String    @unique
+  secret                  String
+  backupCodes             String
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("two_factors")
+}
+
+model Passkey {
+  id           String   @id @default(cuid())
+  name         String?
+  publicKey    String
+  userId       String
+  credentialID String   @unique
+  counter      Int      @default(0)
+  deviceType   String
+  backedUp     Boolean  @default(false)
+  transports   String?
+  createdAt    DateTime @default(now())
+  aaguid       String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("passkeys")
 }
 
 model Workspace {
@@ -584,6 +620,14 @@ model Attachment {
 
   @@index([workspaceId, transactionId])
   @@map("attachments")
+}
+
+model StoredFile {
+  key       String   @id
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@map("stored_files")
 }
 
 model ExchangeRate {

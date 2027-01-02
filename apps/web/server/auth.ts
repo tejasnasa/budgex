@@ -1,5 +1,7 @@
+import { passkey } from "@better-auth/passkey"
 import { betterAuth } from "better-auth"
 import { prismaAdapter } from "better-auth/adapters/prisma"
+import { twoFactor } from "better-auth/plugins"
 
 import { getDb } from "./db"
 import {
@@ -45,6 +47,21 @@ function createAuth() {
         await sendEmail({ ...message, to: user.email })
       },
     },
+    plugins: [
+      twoFactor({
+        issuer: "Budgex",
+        accountLockout: {
+          enabled: true,
+          maxFailedAttempts: 10,
+          durationSeconds: 900,
+        },
+      }),
+      passkey({
+        rpName: "Budgex",
+        rpID: new URL(baseURL).hostname,
+        origin: new URL(baseURL).origin,
+      }),
+    ],
     rateLimit: {
       enabled: true,
       window: 60,
@@ -54,6 +71,10 @@ function createAuth() {
         "/sign-up/email": { window: 60, max: 5 },
         "/request-password-reset": { window: 60, max: 3 },
         "/send-verification-email": { window: 60, max: 3 },
+        "/two-factor/verify-totp": { window: 60, max: 10 },
+        "/two-factor/verify-backup-code": { window: 60, max: 10 },
+        "/passkey/verify-authentication": { window: 60, max: 20 },
+        "/passkey/verify-registration": { window: 60, max: 20 },
       },
     },
     databaseHooks: {

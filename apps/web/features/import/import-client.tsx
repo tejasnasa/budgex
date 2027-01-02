@@ -116,7 +116,9 @@ export function ImportClient({
       return
     }
     if (res.data.duplicateFile) {
-      setNotice("This exact file was already imported; no rows were duplicated.")
+      setNotice(
+        "This exact file was already imported; no rows were duplicated."
+      )
     } else {
       setNotice(
         `Imported ${res.data.importedRows} row(s), skipped ${res.data.skippedRows}.`
@@ -168,7 +170,8 @@ export function ImportClient({
             Import
           </h1>
           <p className="text-sm text-muted-foreground">
-            Import CSV statements, automate categorization rules, and export backups.
+            Import CSV statements, automate categorization rules, and export
+            backups.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -194,13 +197,18 @@ export function ImportClient({
       </div>
 
       {notice ? (
-        <p role="status" className="border border-border bg-card px-4 py-2 text-sm">
+        <p
+          role="status"
+          className="border border-border bg-card px-4 py-2 text-sm"
+        >
           {notice}
         </p>
       ) : null}
 
       <section className="space-y-4 border border-border bg-card p-4">
-        <h2 className="font-heading text-lg font-semibold">CSV Statement Import</h2>
+        <h2 className="font-heading text-lg font-semibold">
+          CSV Statement Import
+        </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="import-account">Target account</Label>
@@ -329,7 +337,7 @@ export function ImportClient({
 
         {batches.length > 0 ? (
           <div className="space-y-2 border-t border-border pt-4">
-            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
               Recent imports
             </h3>
             <div className="divide-y divide-border border border-border">
@@ -379,7 +387,9 @@ export function ImportClient({
               onClick={async () => {
                 const res = await applyRulesAction()
                 if (res.ok && res.data) {
-                  setNotice(`Applied rules to ${res.data.updated} past transaction(s).`)
+                  setNotice(
+                    `Applied rules to ${res.data.updated} past transaction(s).`
+                  )
                   router.refresh()
                 }
               }}
@@ -435,8 +445,13 @@ export function ImportClient({
               </option>
             ))}
           </select>
-          <div className="sm:col-span-5 flex flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={handlePreviewRule}>
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handlePreviewRule}
+            >
               Preview matches
             </Button>
             {previewCount !== null ? (
@@ -444,7 +459,12 @@ export function ImportClient({
                 Matches {previewCount} existing transaction(s).
               </span>
             ) : null}
-            <Button type="submit" size="sm" disabled={pending} className="ml-auto">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={pending}
+              className="ml-auto"
+            >
               <RiAddLine className="size-4" aria-hidden />
               Add rule
             </Button>
@@ -453,7 +473,8 @@ export function ImportClient({
 
         {rules.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No rules yet. Create one to auto-categorize imports and past transactions.
+            No rules yet. Create one to auto-categorize imports and past
+            transactions.
           </p>
         ) : (
           <div className="divide-y divide-border border border-border">
@@ -478,7 +499,10 @@ export function ImportClient({
                     router.refresh()
                   }}
                 >
-                  <RiDeleteBinLine className="size-4 text-negative" aria-hidden />
+                  <RiDeleteBinLine
+                    className="size-4 text-negative"
+                    aria-hidden
+                  />
                 </Button>
               </div>
             ))}

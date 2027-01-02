@@ -9,13 +9,19 @@ import { ProgressBar } from "@/components/progress-bar"
 import { StatCard } from "@/components/stat-card"
 import { Button } from "@/components/ui/button"
 
-type ReportTab = "cashflow" | "categories" | "networth" | "forecast" | "heatmap" | "year"
+type ReportTab =
+  "cashflow" | "categories" | "networth" | "forecast" | "heatmap" | "year"
 
 export interface ReportsClientProps {
   homeCurrency: string
   today: string
   year: string
-  cashFlow: Array<{ month: string; income: number; expense: number; net: number }>
+  cashFlow: Array<{
+    month: string
+    income: number
+    expense: number
+    net: number
+  }>
   topPayees: Array<{ payeeName: string; total: number; count: number }>
   categoryTotals: Array<{ name: string; total: number }>
   heatmap: Array<{ date: string; amount: number; level: 0 | 1 | 2 | 3 | 4 }>
@@ -87,7 +93,10 @@ export function ReportsClient(props: ReportsClientProps) {
     [props.forecastInput, props.today, excludedRuleIds]
   )
 
-  const totalCategorySpend = props.categoryTotals.reduce((s, c) => s + c.total, 0)
+  const totalCategorySpend = props.categoryTotals.reduce(
+    (s, c) => s + c.total,
+    0
+  )
 
   return (
     <div className="space-y-6">
@@ -96,11 +105,15 @@ export function ReportsClient(props: ReportsClientProps) {
           Reports
         </h1>
         <p className="text-sm text-muted-foreground">
-          Cash flow, net worth, 90-day forecast with what-if toggles, spending heatmap, and year in review.
+          Cash flow, net worth, 90-day forecast with what-if toggles, spending
+          heatmap, and year in review.
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-1 border-b border-border pb-2" role="tablist">
+      <div
+        className="flex flex-wrap gap-1 border-b border-border pb-2"
+        role="tablist"
+      >
         {TABS.map((t) => (
           <Button
             key={t.id}
@@ -124,7 +137,7 @@ export function ReportsClient(props: ReportsClientProps) {
           ) : (
             <div className="overflow-x-auto border border-border bg-card">
               <table className="w-full text-left font-mono text-sm">
-                <thead className="border-b border-border text-xs uppercase text-muted-foreground">
+                <thead className="border-b border-border text-xs text-muted-foreground uppercase">
                   <tr>
                     <th className="px-4 py-2">Month</th>
                     <th className="px-4 py-2 text-right">Income</th>
@@ -137,15 +150,24 @@ export function ReportsClient(props: ReportsClientProps) {
                     <tr key={row.month}>
                       <td className="px-4 py-2">{row.month}</td>
                       <td className="px-4 py-2 text-right text-positive">
-                        <Money amountMinor={row.income} currency={props.homeCurrency} />
+                        <Money
+                          amountMinor={row.income}
+                          currency={props.homeCurrency}
+                        />
                       </td>
                       <td className="px-4 py-2 text-right">
-                        <Money amountMinor={row.expense} currency={props.homeCurrency} />
+                        <Money
+                          amountMinor={row.expense}
+                          currency={props.homeCurrency}
+                        />
                       </td>
                       <td
                         className={`px-4 py-2 text-right font-semibold ${row.net < 0 ? "text-negative" : "text-positive"}`}
                       >
-                        <Money amountMinor={row.net} currency={props.homeCurrency} />
+                        <Money
+                          amountMinor={row.net}
+                          currency={props.homeCurrency}
+                        />
                       </td>
                     </tr>
                   ))}
@@ -155,16 +177,27 @@ export function ReportsClient(props: ReportsClientProps) {
           )}
 
           {props.topPayees.length > 0 ? (
-            <div className="border border-border bg-card p-4 space-y-2">
-              <h2 className="font-heading text-base font-semibold">Top payees</h2>
+            <div className="space-y-2 border border-border bg-card p-4">
+              <h2 className="font-heading text-base font-semibold">
+                Top payees
+              </h2>
               <div className="divide-y divide-border">
                 {props.topPayees.map((p) => (
-                  <div key={p.payeeName} className="flex items-center justify-between py-2 text-sm">
+                  <div
+                    key={p.payeeName}
+                    className="flex items-center justify-between py-2 text-sm"
+                  >
                     <span>
                       {p.payeeName}{" "}
-                      <span className="text-xs text-muted-foreground">({p.count} tx)</span>
+                      <span className="text-xs text-muted-foreground">
+                        ({p.count} tx)
+                      </span>
                     </span>
-                    <Money amountMinor={p.total} currency={props.homeCurrency} className="font-mono" />
+                    <Money
+                      amountMinor={p.total}
+                      currency={props.homeCurrency}
+                      className="font-mono"
+                    />
                   </div>
                 ))}
               </div>
@@ -174,12 +207,17 @@ export function ReportsClient(props: ReportsClientProps) {
       ) : null}
 
       {tab === "categories" ? (
-        <section className="border border-border bg-card p-4 space-y-4">
+        <section className="space-y-4 border border-border bg-card p-4">
           {props.categoryTotals.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No categorized expenses yet.</p>
+            <p className="text-sm text-muted-foreground">
+              No categorized expenses yet.
+            </p>
           ) : (
             props.categoryTotals.map((cat) => {
-              const pct = totalCategorySpend > 0 ? Math.round((cat.total / totalCategorySpend) * 100) : 0
+              const pct =
+                totalCategorySpend > 0
+                  ? Math.round((cat.total / totalCategorySpend) * 100)
+                  : 0
               return (
                 <ProgressBar
                   key={cat.name}
@@ -198,17 +236,32 @@ export function ReportsClient(props: ReportsClientProps) {
         <section className="grid gap-4 md:grid-cols-3">
           <StatCard
             title="Assets"
-            value={<Money amountMinor={props.netWorth.assets} currency={props.homeCurrency} />}
+            value={
+              <Money
+                amountMinor={props.netWorth.assets}
+                currency={props.homeCurrency}
+              />
+            }
             hint="Positive cash, bank, savings, and investment balances"
           />
           <StatCard
             title="Liabilities"
-            value={<Money amountMinor={props.netWorth.liabilities} currency={props.homeCurrency} />}
+            value={
+              <Money
+                amountMinor={props.netWorth.liabilities}
+                currency={props.homeCurrency}
+              />
+            }
             hint="Credit cards, loans, and tracked debts"
           />
           <StatCard
             title="Net worth"
-            value={<Money amountMinor={props.netWorth.netWorth} currency={props.homeCurrency} />}
+            value={
+              <Money
+                amountMinor={props.netWorth.netWorth}
+                currency={props.homeCurrency}
+              />
+            }
             hint={`Calculated as of ${props.today}`}
           />
         </section>
@@ -219,17 +272,31 @@ export function ReportsClient(props: ReportsClientProps) {
           <div className="grid gap-4 md:grid-cols-3">
             <StatCard
               title="Projected in 90 days"
-              value={<Money amountMinor={Number(liveForecast.endingBalance)} currency={props.homeCurrency} />}
+              value={
+                <Money
+                  amountMinor={Number(liveForecast.endingBalance)}
+                  currency={props.homeCurrency}
+                />
+              }
               hint={`Starting from ${props.today}`}
             />
             <StatCard
               title="Lowest balance"
-              value={<Money amountMinor={Number(liveForecast.lowestBalance)} currency={props.homeCurrency} />}
+              value={
+                <Money
+                  amountMinor={Number(liveForecast.lowestBalance)}
+                  currency={props.homeCurrency}
+                />
+              }
               hint={`On ${liveForecast.lowestDate}`}
             />
             <StatCard
               title="Shortfall warning"
-              value={liveForecast.firstShortfallDate ? liveForecast.firstShortfallDate : "None"}
+              value={
+                liveForecast.firstShortfallDate
+                  ? liveForecast.firstShortfallDate
+                  : "None"
+              }
               hint={
                 liveForecast.firstShortfallDate
                   ? "Projected to dip below zero"
@@ -239,12 +306,13 @@ export function ReportsClient(props: ReportsClientProps) {
           </div>
 
           {props.forecastInput.rules.length > 0 ? (
-            <div className="border border-border bg-card p-4 space-y-2">
+            <div className="space-y-2 border border-border bg-card p-4">
               <h2 className="font-heading text-base font-semibold">
                 What-if toggles (not saved)
               </h2>
               <p className="text-xs text-muted-foreground">
-                Toggle off recurring items to see how your 90-day forecast changes.
+                Toggle off recurring items to see how your 90-day forecast
+                changes.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
                 {props.forecastInput.rules.map((rule) => {
@@ -274,7 +342,7 @@ export function ReportsClient(props: ReportsClientProps) {
       ) : null}
 
       {tab === "heatmap" ? (
-        <section className="border border-border bg-card p-4 space-y-3">
+        <section className="space-y-3 border border-border bg-card p-4">
           <p className="text-xs text-muted-foreground">
             Last 12 weeks of daily spending intensity ({props.homeCurrency}).
           </p>
@@ -291,14 +359,15 @@ export function ReportsClient(props: ReportsClientProps) {
       ) : null}
 
       {tab === "year" ? (
-        <section className="border border-border bg-card p-6 space-y-4">
+        <section className="space-y-4 border border-border bg-card p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-heading text-xl font-semibold">
                 {props.yearInReview.year} Year in Review
               </h2>
               <p className="text-xs text-muted-foreground">
-                Amounts are hidden by default so you can safely share this summary.
+                Amounts are hidden by default so you can safely share this
+                summary.
               </p>
             </div>
             <Button
@@ -323,7 +392,10 @@ export function ReportsClient(props: ReportsClientProps) {
               title="Total saved"
               value={
                 showYearAmounts ? (
-                  <Money amountMinor={props.yearInReview.netSaved} currency={props.homeCurrency} />
+                  <Money
+                    amountMinor={props.yearInReview.netSaved}
+                    currency={props.homeCurrency}
+                  />
                 ) : (
                   "••••••"
                 )
@@ -332,7 +404,11 @@ export function ReportsClient(props: ReportsClientProps) {
             <StatCard
               title="Top category"
               value={props.yearInReview.topCategory ?? "—"}
-              hint={props.yearInReview.topPayee ? `Top payee: ${props.yearInReview.topPayee}` : undefined}
+              hint={
+                props.yearInReview.topPayee
+                  ? `Top payee: ${props.yearInReview.topPayee}`
+                  : undefined
+              }
             />
           </div>
         </section>

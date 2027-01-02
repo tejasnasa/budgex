@@ -31,7 +31,7 @@ function LoginForm({ next, reset = false }: LoginFormProps) {
     const password = String(formData.get("password") ?? "")
     setPending(true)
 
-    const { error: signInError } = await authClient.signIn.email({
+    const { data, error: signInError } = await authClient.signIn.email({
       email,
       password,
       rememberMe: true,
@@ -39,7 +39,10 @@ function LoginForm({ next, reset = false }: LoginFormProps) {
     })
 
     if (signInError) {
-      if (signInError.code === "EMAIL_NOT_VERIFIED" || signInError.status === 403) {
+      if (
+        signInError.code === "EMAIL_NOT_VERIFIED" ||
+        signInError.status === 403
+      ) {
         setUnverifiedEmail(email)
       }
       setError(
@@ -49,8 +52,44 @@ function LoginForm({ next, reset = false }: LoginFormProps) {
       return
     }
 
+    if (
+      data &&
+      typeof data === "object" &&
+      "twoFactorRedirect" in data &&
+      data.twoFactorRedirect
+    ) {
+      router.push(`/two-factor?next=${encodeURIComponent(next)}`)
+      setPending(false)
+      return
+    }
+
     router.push(next)
     router.refresh()
+  }
+
+  async function handlePasskeySignIn() {
+    setError(null)
+    setUnverifiedEmail(null)
+    setPending(true)
+    try {
+      const result = await authClient.signIn.passkey()
+      if (result?.error) {
+        setError(
+          authErrorMessage(result.error, "Passkey sign-in was cancelled.")
+        )
+        setPending(false)
+        return
+      }
+      router.push(next)
+      router.refresh()
+    } catch (err) {
+      if (err instanceof Error && err.name === "NotAllowedError") {
+        setError("Passkey sign-in was cancelled.")
+      } else {
+        setError("Could not sign in with a passkey. Try your password.")
+      }
+      setPending(false)
+    }
   }
 
   return (
@@ -125,6 +164,20 @@ function LoginForm({ next, reset = false }: LoginFormProps) {
         </div>
         <Button type="submit" disabled={pending} className="mt-1 w-full">
           {pending ? "Signing in..." : "Sign in"}
+        </Button>
+        <div className="flex items-center gap-3 text-[0.62rem] tracking-[0.16em] text-muted-foreground uppercase">
+          <span className="h-px flex-1 bg-border" />
+          or
+          <span className="h-px flex-1 bg-border" />
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending}
+          onClick={handlePasskeySignIn}
+          className="w-full"
+        >
+          Sign in with a passkey
         </Button>
       </form>
 

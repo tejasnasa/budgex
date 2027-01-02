@@ -207,7 +207,8 @@ describe("API access and isolation", () => {
     expect(API_ROUTES.length).toBeGreaterThan(0)
     for (const route of API_ROUTES) {
       const response = await callRoute(route, {
-        body: route.method === "GET" || route.method === "DELETE" ? undefined : {},
+        body:
+          route.method === "GET" || route.method === "DELETE" ? undefined : {},
       })
       expect(response.status, `${route.method} ${route.path}`).toBe(401)
       const payload = (await response.json()) as {
@@ -312,12 +313,20 @@ describe("API access and isolation", () => {
       body: { name: "Renamed A" },
     })
     expect(profileResponse.status).toBe(200)
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: context.a.user.id } })).name).toBe(
-      "Renamed A"
-    )
-    expect((await prisma.user.findUniqueOrThrow({ where: { id: context.b.user.id } })).name).toBe(
-      "User B"
-    )
+    expect(
+      (
+        await prisma.user.findUniqueOrThrow({
+          where: { id: context.a.user.id },
+        })
+      ).name
+    ).toBe("Renamed A")
+    expect(
+      (
+        await prisma.user.findUniqueOrThrow({
+          where: { id: context.b.user.id },
+        })
+      ).name
+    ).toBe("User B")
 
     const workspaceUpdate = findRoute("PATCH", "/workspace")
     const workspaceResponse = await callRoute(workspaceUpdate, {
@@ -326,10 +335,18 @@ describe("API access and isolation", () => {
     })
     expect(workspaceResponse.status).toBe(200)
     expect(
-      (await prisma.workspace.findUniqueOrThrow({ where: { id: context.a.workspace.id } })).name
+      (
+        await prisma.workspace.findUniqueOrThrow({
+          where: { id: context.a.workspace.id },
+        })
+      ).name
     ).toBe("A private workspace")
     expect(
-      (await prisma.workspace.findUniqueOrThrow({ where: { id: context.b.workspace.id } })).name
+      (
+        await prisma.workspace.findUniqueOrThrow({
+          where: { id: context.b.workspace.id },
+        })
+      ).name
     ).toBe("User B's ledger")
   })
 
@@ -403,7 +420,10 @@ describe("API access and isolation", () => {
     })
     expect(invalid.status).toBe(400)
     expect(await invalid.json()).toMatchObject({
-      error: { code: "VALIDATION_ERROR", fields: { name: expect.any(String), type: expect.any(String) } },
+      error: {
+        code: "VALIDATION_ERROR",
+        fields: { name: expect.any(String), type: expect.any(String) },
+      },
     })
 
     const unknown = await dispatchApiRequest(

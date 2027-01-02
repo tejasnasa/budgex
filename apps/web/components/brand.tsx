@@ -27,10 +27,7 @@ interface BrandWordmarkProps {
   className?: string
 }
 
-function BrandWordmark({
-  subtitle = true,
-  className,
-}: BrandWordmarkProps) {
+function BrandWordmark({ subtitle = true, className }: BrandWordmarkProps) {
   return (
     <span className={cn("flex min-w-0 flex-col leading-none", className)}>
       <span className="font-display text-[1.55rem] leading-none tracking-[-0.02em]">

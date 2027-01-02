@@ -9,6 +9,7 @@ import {
 } from "@/server/errors"
 import { reportError } from "@/server/error-reporter"
 
+import { assertSameOrigin, enforceUserRateLimit } from "./security"
 import { API_ROUTES, type ApiRoute } from "./routes"
 
 interface Match {
@@ -16,10 +17,7 @@ interface Match {
   params: Record<string, string>
 }
 
-function matchRoute(
-  method: string,
-  segments: string[]
-): Match | undefined {
+function matchRoute(method: string, segments: string[]): Match | undefined {
   for (const route of API_ROUTES) {
     if (route.method !== method) continue
     const pattern = route.path.split("/").filter(Boolean)
@@ -81,8 +79,7 @@ function jsonReplacer(_key: string, value: unknown): unknown {
 }
 
 function jsonResponse(data: unknown, status: number): Response {
-  const body =
-    data === undefined ? "" : JSON.stringify(data, jsonReplacer)
+  const body = data === undefined ? "" : JSON.stringify(data, jsonReplacer)
   return new Response(body || null, {
     status,
     headers: { "content-type": "application/json; charset=utf-8" },
@@ -91,7 +88,9 @@ function jsonResponse(data: unknown, status: number): Response {
 
 function errorResponse(error: unknown, route?: ApiRoute<unknown>): Response {
   if (!(error instanceof AppError)) {
-    reportError(error, { route: route ? `${route.method} ${route.path}` : undefined })
+    reportError(error, {
+      route: route ? `${route.method} ${route.path}` : undefined,
+    })
   }
   const { status, body } = toErrorResponse(error)
   return Response.json(body, { status })
@@ -107,8 +106,15 @@ export async function dispatchApiRequest(
   }
 
   try {
+    assertSameOrigin(request)
     const active = await getActiveContext(request.headers)
     if (!active) throw new UnauthorizedError()
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      enforceUserRateLimit(active.ctx.userId, "api-mutations", {
+        limit: 300,
+        windowMs: 60_000,
+      })
+    }
 
     const body = await readBody(request, match.route)
     const result = await match.route.handler({

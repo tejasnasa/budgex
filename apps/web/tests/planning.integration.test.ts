@@ -165,7 +165,9 @@ describe("planning services", () => {
     }
 
     const beforeConfirm = await listSubscriptions(user.ctx)
-    expect(beforeConfirm.suggestions.some((s) => s.payeeName === "StreamBox")).toBe(true)
+    expect(
+      beforeConfirm.suggestions.some((s) => s.payeeName === "StreamBox")
+    ).toBe(true)
 
     await confirmSubscription(user.ctx, {
       payeeName: "StreamBox",
@@ -174,7 +176,9 @@ describe("planning services", () => {
     })
     const afterConfirm = await listSubscriptions(user.ctx)
     expect(afterConfirm.confirmed).toHaveLength(1)
-    expect(afterConfirm.suggestions.some((s) => s.payeeName === "StreamBox")).toBe(false)
+    expect(
+      afterConfirm.suggestions.some((s) => s.payeeName === "StreamBox")
+    ).toBe(false)
 
     await createDebt(user.ctx, {
       name: "Store Card",

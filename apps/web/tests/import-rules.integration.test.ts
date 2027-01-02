@@ -56,7 +56,8 @@ describe("CSV import, rules, and exports", () => {
       "2026-12-02,1000.00,Employer,=SUM(A1:A2)",
     ].join("\n")
 
-    const initialBalance = (await getAccountWithBalance(user.ctx, account.id)).balance
+    const initialBalance = (await getAccountWithBalance(user.ctx, account.id))
+      .balance
 
     const first = await importCsvTransactions(user.ctx, {
       fileName: "december.csv",
@@ -117,7 +118,8 @@ describe("CSV import, rules, and exports", () => {
     // Undo restores exact balance
     const undone = await undoImportBatch(user.ctx, first.batchId)
     expect(undone.removedTransactions).toBe(2)
-    const afterUndoBalance = (await getAccountWithBalance(user.ctx, account.id)).balance
+    const afterUndoBalance = (await getAccountWithBalance(user.ctx, account.id))
+      .balance
     expect(afterUndoBalance).toBe(initialBalance)
   })
 })

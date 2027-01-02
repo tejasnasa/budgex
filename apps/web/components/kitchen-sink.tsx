@@ -94,8 +94,8 @@ function KitchenSink() {
         <CardHeader>
           <CardTitle>Logo concepts</CardTitle>
           <CardDescription>
-            Six vector directions, shown with full lockup and small mark. Pick
-            a number and it can be wired through the shell, favicon and landing
+            Six vector directions, shown with full lockup and small mark. Pick a
+            number and it can be wired through the shell, favicon and landing
             page.
           </CardDescription>
         </CardHeader>

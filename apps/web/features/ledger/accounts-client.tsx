@@ -64,7 +64,9 @@ export function AccountsClient({
 }: AccountsClientProps) {
   const router = useRouter()
   const [accountOpen, setAccountOpen] = React.useState(false)
-  const [editingAccount, setEditingAccount] = React.useState<AccountDto | null>(null)
+  const [editingAccount, setEditingAccount] = React.useState<AccountDto | null>(
+    null
+  )
   const [accName, setAccName] = React.useState("")
   const [accType, setAccType] = React.useState<AccountTypeValue>("BANK")
   const [accCurrency, setAccCurrency] = React.useState(homeCurrency)
@@ -73,7 +75,8 @@ export function AccountsClient({
   const [accPending, setAccPending] = React.useState(false)
 
   const [categoryOpen, setCategoryOpen] = React.useState(false)
-  const [editingCategory, setEditingCategory] = React.useState<CategoryDto | null>(null)
+  const [editingCategory, setEditingCategory] =
+    React.useState<CategoryDto | null>(null)
   const [catName, setCatName] = React.useState("")
   const [catKind, setCatKind] = React.useState<CategoryKindValue>("EXPENSE")
   const [catGroupId, setCatGroupId] = React.useState("")
@@ -85,7 +88,8 @@ export function AccountsClient({
   const [mergeError, setMergeError] = React.useState<string | null>(null)
   const [mergePending, setMergePending] = React.useState(false)
 
-  const [showArchivedCategories, setShowArchivedCategories] = React.useState(false)
+  const [showArchivedCategories, setShowArchivedCategories] =
+    React.useState(false)
 
   const activeAccounts = accounts.filter((a) => !a.archivedAt)
   const netBalance = activeAccounts
@@ -251,7 +255,8 @@ export function AccountsClient({
             <div className="border border-dashed border-border p-8 text-center">
               <p className="font-medium">No accounts yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Add a cash, bank, card or savings account to start recording money.
+                Add a cash, bank, card or savings account to start recording
+                money.
               </p>
               <Button className="mt-4" onClick={openNewAccount} size="sm">
                 Add your first account
@@ -337,7 +342,9 @@ export function AccountsClient({
                 <div className="min-w-0 flex-1">
                   <p
                     className={`font-medium ${
-                      category.archivedAt ? "text-muted-foreground line-through" : ""
+                      category.archivedAt
+                        ? "text-muted-foreground line-through"
+                        : ""
                     }`}
                   >
                     {category.name}

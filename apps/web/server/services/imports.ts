@@ -161,7 +161,11 @@ export async function importCsvTransactions(
     }
   }
 
-  const parsedRows = parseImportRows(input.csvText, account.currency, input.mapping)
+  const parsedRows = parseImportRows(
+    input.csvText,
+    account.currency,
+    input.mapping
+  )
   const validRows = parsedRows.filter((r) => r.error === null)
   const [rules, categories, existingTxs] = await Promise.all([
     listRules(ctx),

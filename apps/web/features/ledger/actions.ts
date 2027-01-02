@@ -20,10 +20,7 @@ import {
   unarchiveCategory,
   updateCategory,
 } from "@/server/services/categories"
-import {
-  createSavedView,
-  deleteSavedView,
-} from "@/server/services/payees-tags"
+import { createSavedView, deleteSavedView } from "@/server/services/payees-tags"
 import {
   bulkUpdateTransactions,
   createTransaction,
@@ -142,7 +139,12 @@ export async function updateAccountAction(
     const ctx = await requireContext()
     const parsed = z
       .object({
-        name: z.string().trim().min(1, "Enter an account name.").max(80).optional(),
+        name: z
+          .string()
+          .trim()
+          .min(1, "Enter an account name.")
+          .max(80)
+          .optional(),
         type: accountTypeSchema.optional(),
         currency: currencySchema.optional(),
         openingBalance: safeMinorSchema.optional(),
@@ -197,7 +199,12 @@ export async function createCategoryGroupAction(
 ): Promise<ActionResult<{ id: string }>> {
   try {
     const ctx = await requireContext()
-    const parsed = z.string().trim().min(1, "Enter a group name.").max(80).parse(name)
+    const parsed = z
+      .string()
+      .trim()
+      .min(1, "Enter a group name.")
+      .max(80)
+      .parse(name)
     const created = await createCategoryGroup(ctx, parsed)
     revalidateLedger()
     return { ok: true, data: { id: created.id } }
@@ -293,7 +300,11 @@ export async function mergeCategoriesAction(
 ): Promise<ActionResult<{ movedSplits: number }>> {
   try {
     const ctx = await requireContext()
-    const result = await mergeCategories(ctx, sourceCategoryId, targetCategoryId)
+    const result = await mergeCategories(
+      ctx,
+      sourceCategoryId,
+      targetCategoryId
+    )
     revalidateLedger()
     return { ok: true, data: { movedSplits: result.movedSplits } }
   } catch (error) {
@@ -498,9 +509,7 @@ export async function createSavedViewAction(input: {
   }
 }
 
-export async function deleteSavedViewAction(
-  id: string
-): Promise<ActionResult> {
+export async function deleteSavedViewAction(id: string): Promise<ActionResult> {
   try {
     const ctx = await requireContext()
     await deleteSavedView(ctx, id)

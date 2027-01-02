@@ -4,6 +4,7 @@ import { RiComputerLine, RiShieldCheckLine, RiUserLine } from "@remixicon/react"
 
 import { PageHeader } from "@/components/page-header"
 import { AccountDeletionCard } from "@/features/settings/account-deletion-card"
+import { SecurityCard } from "@/features/settings/security-card"
 import {
   ProfileForm,
   SessionsList,
@@ -19,7 +20,11 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { requireActiveContext } from "@/server/page-auth"
-import { listSessions, getProfile } from "@/server/services/profile"
+import {
+  getProfile,
+  listPasskeys,
+  listSessions,
+} from "@/server/services/profile"
 import { getWorkspace } from "@/server/services/workspaces"
 
 export const metadata: Metadata = {
@@ -28,10 +33,11 @@ export const metadata: Metadata = {
 
 export default async function SettingsPage() {
   const active = await requireActiveContext()
-  const [profile, workspace, sessions] = await Promise.all([
+  const [profile, workspace, sessions, passkeys] = await Promise.all([
     getProfile(active.ctx),
     getWorkspace(active.ctx),
     listSessions(active.ctx),
+    listPasskeys(active.ctx),
   ])
 
   const sessionViews: SessionView[] = sessions.map((session) => ({
@@ -110,11 +116,40 @@ export default async function SettingsPage() {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <RiShieldCheckLine aria-hidden="true" className="size-4" />
+            Security
+          </CardTitle>
+          <CardDescription>
+            Two-factor authentication and passkeys for signing in.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SecurityCard
+            twoFactorEnabled={profile.twoFactorEnabled}
+            passkeys={passkeys.map((passkey) => ({
+              id: passkey.id,
+              name: passkey.name,
+              createdAt: passkey.createdAt.toISOString(),
+              deviceType: passkey.deviceType,
+            }))}
+          />
+        </CardContent>
+      </Card>
+
       <div className="flex flex-wrap gap-3 text-sm">
-        <Link href="/settings/ai" className="border border-border px-3 py-2 hover:bg-muted">
+        <Link
+          href="/settings/ai"
+          className="border border-border px-3 py-2 hover:bg-muted"
+        >
           AI settings
         </Link>
-        <Link href="/onboarding" className="border border-border px-3 py-2 hover:bg-muted">
+        <Link
+          href="/onboarding"
+          className="border border-border px-3 py-2 hover:bg-muted"
+        >
           Workspace setup
         </Link>
       </div>

@@ -108,7 +108,8 @@ export function BillsClient({
   const [amount, setAmount] = React.useState<number | null>(null)
   const [accountId, setAccountId] = React.useState(accounts[0]?.id ?? "")
   const [categoryId, setCategoryId] = React.useState("")
-  const [frequency, setFrequency] = React.useState<RecurringFrequency>("MONTHLY")
+  const [frequency, setFrequency] =
+    React.useState<RecurringFrequency>("MONTHLY")
   const [anchorDate, setAnchorDate] = React.useState(today)
   const [pending, setPending] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
@@ -148,7 +149,8 @@ export function BillsClient({
             Bills
           </h1>
           <p className="text-sm text-muted-foreground">
-            Upcoming recurring bills feed directly into your safe-to-spend balance.
+            Upcoming recurring bills feed directly into your safe-to-spend
+            balance.
           </p>
         </div>
         <Button onClick={() => setShowCreate((open) => !open)}>
@@ -158,7 +160,10 @@ export function BillsClient({
       </div>
 
       {error ? (
-        <p role="alert" className="border border-negative/40 bg-negative/10 px-3 py-2 text-sm text-negative">
+        <p
+          role="alert"
+          className="border border-negative/40 bg-negative/10 px-3 py-2 text-sm text-negative"
+        >
           {error}
         </p>
       ) : null}
@@ -245,7 +250,7 @@ export function BillsClient({
               <option value="YEARLY">Yearly</option>
             </select>
           </div>
-          <div className="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+          <div className="flex justify-end gap-2 sm:col-span-2 lg:col-span-3">
             <Button
               type="button"
               variant="outline"
@@ -264,7 +269,8 @@ export function BillsClient({
         <h2 className="font-heading text-lg font-semibold">Agenda</h2>
         {bills.length === 0 ? (
           <div className="border border-border bg-card p-6 text-sm text-muted-foreground">
-            No bills scheduled in this window. Add a recurring bill to reserve it in safe-to-spend.
+            No bills scheduled in this window. Add a recurring bill to reserve
+            it in safe-to-spend.
           </div>
         ) : (
           <div className="divide-y divide-border border border-border bg-card">
@@ -277,7 +283,7 @@ export function BillsClient({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{bill.ruleName}</span>
                     <span
-                      className={`border px-1.5 py-0.5 text-[11px] uppercase tracking-wider ${STATUS_STYLE[bill.status]}`}
+                      className={`border px-1.5 py-0.5 text-[11px] tracking-wider uppercase ${STATUS_STYLE[bill.status]}`}
                     >
                       {bill.status}
                     </span>
@@ -329,7 +335,9 @@ export function BillsClient({
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-lg font-semibold">Subscriptions</h2>
+            <h2 className="font-heading text-lg font-semibold">
+              Subscriptions
+            </h2>
             <span className="text-xs text-muted-foreground">
               Yearly estimate:{" "}
               <Money
@@ -342,7 +350,7 @@ export function BillsClient({
 
           {suggestions.length > 0 ? (
             <div className="space-y-2 border border-border bg-card p-3">
-              <p className="text-xs uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs tracking-wider text-muted-foreground uppercase">
                 Detected from history
               </p>
               {suggestions.map((s) => (
@@ -354,13 +362,14 @@ export function BillsClient({
                     <p className="text-sm font-medium">
                       {s.payeeName}
                       {s.priceIncreased ? (
-                        <span className="ml-2 border border-warning/50 px-1 text-[10px] uppercase text-warning">
+                        <span className="ml-2 border border-warning/50 px-1 text-[10px] text-warning uppercase">
                           Price rose
                         </span>
                       ) : null}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {s.frequency} · {s.occurrences} charges · next ~{s.nextExpectedDate}
+                      {s.frequency} · {s.occurrences} charges · next ~
+                      {s.nextExpectedDate}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -424,7 +433,10 @@ export function BillsClient({
                         router.refresh()
                       }}
                     >
-                      <RiDeleteBinLine className="size-4 text-negative" aria-hidden />
+                      <RiDeleteBinLine
+                        className="size-4 text-negative"
+                        aria-hidden
+                      />
                     </Button>
                   </div>
                 </div>
@@ -434,7 +446,9 @@ export function BillsClient({
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-heading text-lg font-semibold">Recurring Rules</h2>
+          <h2 className="font-heading text-lg font-semibold">
+            Recurring Rules
+          </h2>
           {rules.length === 0 ? (
             <div className="border border-border bg-card p-4 text-sm text-muted-foreground">
               No recurring rules configured yet.
@@ -449,7 +463,8 @@ export function BillsClient({
                   <div>
                     <p className="text-sm font-medium">{rule.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {rule.frequency} · {rule.accountName} · Starts {rule.anchorDate}
+                      {rule.frequency} · {rule.accountName} · Starts{" "}
+                      {rule.anchorDate}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -467,7 +482,10 @@ export function BillsClient({
                         router.refresh()
                       }}
                     >
-                      <RiDeleteBinLine className="size-4 text-negative" aria-hidden />
+                      <RiDeleteBinLine
+                        className="size-4 text-negative"
+                        aria-hidden
+                      />
                     </Button>
                   </div>
                 </div>

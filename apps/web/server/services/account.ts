@@ -3,10 +3,15 @@ import { z } from "zod"
 import type { ServiceContext } from "@/server/context"
 import { getDb } from "@/server/db"
 import { AppError } from "@/server/errors"
+import { removeStoredFiles } from "./attachments"
+import { deleteWorkspacesByIds } from "./workspaces"
 
 export const onboardingSchema = z.object({
   name: z.string().min(1).max(80),
-  homeCurrency: z.string().length(3).transform((v) => v.toUpperCase()),
+  homeCurrency: z
+    .string()
+    .length(3)
+    .transform((v) => v.toUpperCase()),
   timezone: z.string().min(1).max(64),
   monthStartDay: z.number().int().min(1).max(31),
   habitsEnabled: z.boolean().default(false),
@@ -17,7 +22,11 @@ export async function completeOnboarding(
   raw: z.input<typeof onboardingSchema>
 ) {
   if (ctx.role !== "OWNER") {
-    throw new AppError("FORBIDDEN", 403, "Only workspace owners can update workspace setup.")
+    throw new AppError(
+      "FORBIDDEN",
+      403,
+      "Only workspace owners can update workspace setup."
+    )
   }
   const data = onboardingSchema.parse(raw)
   await getDb().workspace.update({
@@ -43,7 +52,11 @@ export async function deleteUserAccount(
   confirmationText: string
 ) {
   if (confirmationText.trim().toUpperCase() !== "DELETE") {
-    throw new AppError("VALIDATION_ERROR", 400, "Type DELETE to confirm account deletion.")
+    throw new AppError(
+      "VALIDATION_ERROR",
+      400,
+      "Type DELETE to confirm account deletion."
+    )
   }
 
   const ownedMemberships = await getDb().member.findMany({
@@ -59,7 +72,9 @@ export async function deleteUserAccount(
     },
   })
 
-  const sharedOwned = ownedMemberships.filter((m) => m.workspace._count.members > 1)
+  const sharedOwned = ownedMemberships.filter(
+    (m) => m.workspace._count.members > 1
+  )
   if (sharedOwned.length > 0) {
     throw new AppError(
       "CONFLICT",
@@ -69,15 +84,18 @@ export async function deleteUserAccount(
   }
 
   const soloWorkspaceIds = ownedMemberships.map((m) => m.workspaceId)
+  const attachmentRows = soloWorkspaceIds.length
+    ? await getDb().attachment.findMany({
+        where: { workspaceId: { in: soloWorkspaceIds } },
+        select: { storageKey: true },
+      })
+    : []
 
   await getDb().$transaction(async (tx) => {
-    if (soloWorkspaceIds.length > 0) {
-      await tx.workspace.deleteMany({
-        where: { id: { in: soloWorkspaceIds } },
-      })
-    }
+    await deleteWorkspacesByIds(tx, soloWorkspaceIds)
     await tx.user.delete({ where: { id: ctx.userId } })
   })
 
+  await removeStoredFiles(attachmentRows.map((row) => row.storageKey))
   return { ok: true }
 }

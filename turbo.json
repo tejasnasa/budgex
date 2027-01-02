@@ -1,10 +1,21 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "stream",
+  "globalPassThroughEnv": [
+    "DATABASE_URL",
+    "TEST_DATABASE_URL",
+    "SESSION_SECRET",
+    "BETTER_AUTH_URL",
+    "LOG_LEVEL",
+    "NODE_ENV",
+    "EMAIL_OUTBOX_DIR",
+    "RECEIPTS_DIR",
+    "RECEIPTS_STORAGE"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["DATABASE_URL", "SESSION_SECRET", "LOG_LEVEL"],
+      "env": ["DATABASE_URL", "SESSION_SECRET", "LOG_LEVEL", "BETTER_AUTH_URL"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "lint": {

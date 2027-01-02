@@ -13,9 +13,7 @@ interface StatCardProps {
 
 function StatCard({ title, value, hint, icon, className }: StatCardProps) {
   return (
-    <Card
-      className={cn("gap-0 border-t-2 border-t-foreground", className)}
-    >
+    <Card className={cn("gap-0 border-t-2 border-t-foreground", className)}>
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
         <CardTitle className="font-mono text-[0.62rem] font-medium tracking-[0.16em] text-muted-foreground uppercase">
           {title}

@@ -12,7 +12,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { reconcileAccountAction } from "./actions"
-import { ACCOUNT_TYPE_LABELS, type AccountDto, type TransactionDto } from "./types"
+import {
+  ACCOUNT_TYPE_LABELS,
+  type AccountDto,
+  type TransactionDto,
+} from "./types"
 
 interface AccountDetailClientProps {
   account: AccountDto

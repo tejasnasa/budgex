@@ -7,7 +7,8 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   PASSWORD_TOO_LONG: "That password is too long.",
   INVALID_TOKEN: "That link is invalid or has expired. Request a new one.",
   TOKEN_EXPIRED: "That link has expired. Request a new one.",
-  USER_ALREADY_EXISTS: "An account with this email already exists. Sign in instead.",
+  USER_ALREADY_EXISTS:
+    "An account with this email already exists. Sign in instead.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
     "An account with this email already exists. Sign in instead.",
   TOO_MANY_REQUESTS: "Too many attempts. Wait a minute and try again.",

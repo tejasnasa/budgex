@@ -7,7 +7,7 @@ import { getDb } from "@/server/db"
 import { getEnv } from "@/server/env"
 import { AppError } from "@/server/errors"
 
-const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024 // 5 MB
+export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024 // 5 MB
 
 const ALLOWED_TYPES: Record<string, { ext: string; magic: number[][] }> = {
   "image/jpeg": { ext: "jpg", magic: [[0xff, 0xd8, 0xff]] },
@@ -50,7 +50,10 @@ export function validateAttachmentBuffer(
 
 function receiptsRoot(): string {
   const env = getEnv()
-  return resolve(env.RECEIPTS_DIR ?? join(process.cwd(), ".receipts"))
+  return resolve(
+    /* turbopackIgnore: true */
+    env.RECEIPTS_DIR ?? join(process.cwd(), ".receipts")
+  )
 }
 
 export interface StorageAdapter {
@@ -63,22 +66,51 @@ const localStorageAdapter: StorageAdapter = {
   async put(key, data) {
     const dir = receiptsRoot()
     await mkdir(dir, { recursive: true })
-    await writeFile(join(dir, key), data)
+    await writeFile(join(/* turbopackIgnore: true */ dir, key), data)
   },
   async get(key) {
     const dir = receiptsRoot()
-    return await readFile(join(dir, key))
+    return await readFile(join(/* turbopackIgnore: true */ dir, key))
   },
   async remove(key) {
     const dir = receiptsRoot()
-    await rm(join(dir, key), { force: true })
+    await rm(join(/* turbopackIgnore: true */ dir, key), { force: true })
   },
 }
 
-let activeStorage: StorageAdapter = localStorageAdapter
+const databaseStorageAdapter: StorageAdapter = {
+  async put(key, data) {
+    await getDb().storedFile.upsert({
+      where: { key },
+      create: { key, data: Buffer.from(data) },
+      update: { data: Buffer.from(data) },
+    })
+  },
+  async get(key) {
+    const record = await getDb().storedFile.findUnique({ where: { key } })
+    if (!record) {
+      throw new AppError("NOT_FOUND", 404, "Receipt file not found.")
+    }
+    return new Uint8Array(record.data)
+  },
+  async remove(key) {
+    await getDb().storedFile.deleteMany({ where: { key } })
+  },
+}
 
-export function setStorageAdapter(adapter: StorageAdapter): void {
-  activeStorage = adapter
+let storageOverride: StorageAdapter | null = null
+
+function activeStorage(): StorageAdapter {
+  if (storageOverride) return storageOverride
+  const configured = getEnv().RECEIPTS_STORAGE
+  const useDatabase =
+    configured === "database" ||
+    (configured === undefined && Boolean(process.env.VERCEL))
+  return useDatabase ? databaseStorageAdapter : localStorageAdapter
+}
+
+export function setStorageAdapter(adapter: StorageAdapter | null): void {
+  storageOverride = adapter
 }
 
 export function signAttachmentToken(
@@ -103,7 +135,10 @@ export function verifyAttachmentToken(
   const [expStr, sig] = parts
   if (!expStr || !sig) return false
   const expiresAt = Number(expStr)
-  if (!Number.isFinite(expiresAt) || expiresAt < Math.floor(Date.now() / 1000)) {
+  if (
+    !Number.isFinite(expiresAt) ||
+    expiresAt < Math.floor(Date.now() / 1000)
+  ) {
     return false
   }
   const payload = `${attachmentId}.${workspaceId}.${expiresAt}`
@@ -146,7 +181,7 @@ export async function uploadAttachment(
 
   const safeName = input.fileName.replace(/[^\w.\- ]+/g, "_").slice(0, 120)
   const storageKey = `${ctx.workspaceId}-${randomUUID()}.${check.ext}`
-  await activeStorage.put(storageKey, input.bytes)
+  await activeStorage().put(storageKey, input.bytes)
 
   const record = await getDb().attachment.create({
     data: {
@@ -209,12 +244,16 @@ export async function readAttachmentForDownload(
   if (!verifyAttachmentToken(record.id, ctx.workspaceId, token)) {
     throw new AppError("FORBIDDEN", 403, "Receipt link is invalid or expired.")
   }
-  const bytes = await activeStorage.get(record.storageKey)
+  const bytes = await activeStorage().get(record.storageKey)
   return {
     fileName: record.fileName,
     mimeType: record.mimeType,
     bytes,
   }
+}
+
+export async function removeStoredFiles(storageKeys: string[]): Promise<void> {
+  await Promise.all(storageKeys.map((key) => activeStorage().remove(key)))
 }
 
 export async function deleteAttachment(
@@ -231,6 +270,6 @@ export async function deleteAttachment(
     throw new AppError("NOT_FOUND", 404, "Receipt not found.")
   }
   await getDb().attachment.delete({ where: { id: record.id } })
-  await activeStorage.remove(record.storageKey)
+  await activeStorage().remove(record.storageKey)
   return { ok: true }
 }

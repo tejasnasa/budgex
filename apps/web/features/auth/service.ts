@@ -4,7 +4,11 @@ import { getAuth } from "@/server/auth"
 import { getDb } from "@/server/db"
 
 export const signUpSchema = z.object({
-  name: z.string().trim().min(1, "Tell us your name.").max(80, "Name is too long."),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Tell us your name.")
+    .max(80, "Name is too long."),
   email: z.string().trim().toLowerCase().email("Enter a valid email address."),
   password: z
     .string()
@@ -33,10 +37,7 @@ function readAuthError(error: unknown): {
   return {
     code: value.body?.code,
     message: value.body?.message ?? value.message,
-    status:
-      typeof value.status === "number"
-        ? value.status
-        : value.statusCode,
+    status: typeof value.status === "number" ? value.status : value.statusCode,
   }
 }
 
@@ -45,9 +46,7 @@ function readAuthError(error: unknown): {
  * check, so the sign-up form can show an error instead of redirecting. The
  * verification email is sent by Better Auth after the user transaction.
  */
-export async function signUpWithEmail(
-  input: unknown
-): Promise<SignUpResult> {
+export async function signUpWithEmail(input: unknown): Promise<SignUpResult> {
   const parsed = signUpSchema.safeParse(input)
   if (!parsed.success) {
     const fields: Record<string, string> = {}

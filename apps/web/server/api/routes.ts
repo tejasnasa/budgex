@@ -173,12 +173,7 @@ const accountType = z.enum([
 ])
 
 const categoryKind = z.enum(["EXPENSE", "INCOME"])
-const transactionType = z.enum([
-  "EXPENSE",
-  "INCOME",
-  "TRANSFER",
-  "ADJUSTMENT",
-])
+const transactionType = z.enum(["EXPENSE", "INCOME", "TRANSFER", "ADJUSTMENT"])
 const transactionStatus = z.enum(["PENDING", "POSTED"])
 const calendarDate = z
   .string()
@@ -248,8 +243,7 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     method: "DELETE",
     path: "/sessions/:id",
     access: { kind: "self", resource: "session" },
-    handler: async ({ ctx, params }) =>
-      revokeSession(ctx, params.id ?? ""),
+    handler: async ({ ctx, params }) => revokeSession(ctx, params.id ?? ""),
   },
   {
     method: "GET",
@@ -258,7 +252,9 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     handler: async ({ ctx, request }) => {
       const includeArchived =
         new URL(request.url).searchParams.get("includeArchived") === "true"
-      return { accounts: await listAccountsWithBalances(ctx, { includeArchived }) }
+      return {
+        accounts: await listAccountsWithBalances(ctx, { includeArchived }),
+      }
     },
   },
   {
@@ -294,7 +290,8 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     method: "GET",
     path: "/accounts/:id",
     access: { kind: "workspace", resource: "account", write: false },
-    handler: async ({ ctx, params }) => getAccountWithBalance(ctx, params.id ?? ""),
+    handler: async ({ ctx, params }) =>
+      getAccountWithBalance(ctx, params.id ?? ""),
   },
   {
     method: "POST",
@@ -438,15 +435,13 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     method: "DELETE",
     path: "/categories/:id",
     access: { kind: "workspace", resource: "category", write: true },
-    handler: async ({ ctx, params }) =>
-      archiveCategory(ctx, params.id ?? ""),
+    handler: async ({ ctx, params }) => archiveCategory(ctx, params.id ?? ""),
   },
   {
     method: "POST",
     path: "/categories/:id/unarchive",
     access: { kind: "workspace", resource: "category", write: true },
-    handler: async ({ ctx, params }) =>
-      unarchiveCategory(ctx, params.id ?? ""),
+    handler: async ({ ctx, params }) => unarchiveCategory(ctx, params.id ?? ""),
   },
   {
     method: "POST",
@@ -517,8 +512,7 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     method: "DELETE",
     path: "/saved-views/:id",
     access: { kind: "workspace", resource: "savedView", write: true },
-    handler: async ({ ctx, params }) =>
-      deleteSavedView(ctx, params.id ?? ""),
+    handler: async ({ ctx, params }) => deleteSavedView(ctx, params.id ?? ""),
   },
   {
     method: "GET",
@@ -537,7 +531,10 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     body: z.object({
       categoryId: z.string().min(1),
       month: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/),
-      limit: amount.refine((v) => v >= BigInt(0), "Limit must be zero or more."),
+      limit: amount.refine(
+        (v) => v >= BigInt(0),
+        "Limit must be zero or more."
+      ),
       rollover: z.boolean().optional(),
     }),
     foreignBody: (fixtures) => ({
@@ -733,8 +730,7 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     method: "GET",
     path: "/transactions/:id",
     access: { kind: "workspace", resource: "transaction", write: false },
-    handler: async ({ ctx, params }) =>
-      getTransaction(ctx, params.id ?? ""),
+    handler: async ({ ctx, params }) => getTransaction(ctx, params.id ?? ""),
   },
   {
     method: "PATCH",
@@ -761,15 +757,15 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     method: "DELETE",
     path: "/transactions/:id",
     access: { kind: "workspace", resource: "transaction", write: true },
-    handler: async ({ ctx, params }) =>
-      deleteTransaction(ctx, params.id ?? ""),
+    handler: async ({ ctx, params }) => deleteTransaction(ctx, params.id ?? ""),
   },
   {
     method: "POST",
     path: "/transactions/:id/restore",
     access: { kind: "workspace", resource: "transaction", write: true },
-    handler: async ({ ctx, params }) =>
-      ({ transaction: await restoreTransaction(ctx, params.id ?? "") }),
+    handler: async ({ ctx, params }) => ({
+      transaction: await restoreTransaction(ctx, params.id ?? ""),
+    }),
   },
   {
     method: "POST",
@@ -781,7 +777,11 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     handler: async ({ ctx, params, body }) => {
       const input = body as { date?: string } | undefined
       return {
-        transaction: await duplicateTransaction(ctx, params.id ?? "", input?.date),
+        transaction: await duplicateTransaction(
+          ctx,
+          params.id ?? "",
+          input?.date
+        ),
       }
     },
   },
@@ -823,7 +823,9 @@ export const API_ROUTES: ApiRoute<unknown>[] = [
     method: "GET",
     path: "/goals/:id",
     access: { kind: "workspace", resource: "goal", write: false },
-    handler: async ({ ctx, params }) => ({ goal: await getGoal(ctx, params.id ?? "") }),
+    handler: async ({ ctx, params }) => ({
+      goal: await getGoal(ctx, params.id ?? ""),
+    }),
   },
   {
     method: "PATCH",

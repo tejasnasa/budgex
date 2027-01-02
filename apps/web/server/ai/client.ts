@@ -29,7 +29,13 @@ export interface AiJsonResult<T> {
 
 export interface AiErrorResult {
   ok: false
-  reason: "DISABLED" | "NOT_CONFIGURED" | "LIMIT_REACHED" | "CIRCUIT_OPEN" | "REQUEST_FAILED" | "INVALID_OUTPUT"
+  reason:
+    | "DISABLED"
+    | "NOT_CONFIGURED"
+    | "LIMIT_REACHED"
+    | "CIRCUIT_OPEN"
+    | "REQUEST_FAILED"
+    | "INVALID_OUTPUT"
   message: string
 }
 
@@ -48,7 +54,11 @@ export async function callDeepSeekJson<T>(
     select: { aiEnabled: true },
   })
   if (!workspace?.aiEnabled) {
-    return { ok: false, reason: "DISABLED", message: "AI is disabled for this workspace." }
+    return {
+      ok: false,
+      reason: "DISABLED",
+      message: "AI is disabled for this workspace.",
+    }
   }
 
   const env = getEnv()

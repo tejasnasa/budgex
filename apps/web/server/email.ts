@@ -87,7 +87,10 @@ function button(href: string, label: string): string {
   return `<a href="${escapeHtml(href)}" style="display:inline-block;padding:12px 18px;background:#7c3aed;color:#faf5ff;text-decoration:none;font-weight:bold;border:1px solid #18181b;">${escapeHtml(label)}</a>`
 }
 
-export function renderVerificationEmail(name: string, url: string): EmailMessage {
+export function renderVerificationEmail(
+  name: string,
+  url: string
+): EmailMessage {
   const safeName = name.trim() || "there"
   return {
     to: "",
@@ -129,12 +132,13 @@ export function renderPasswordResetEmail(
 async function writeToOutbox(message: EmailMessage): Promise<string> {
   const env = getEnv()
   const directory = resolve(
+    /* turbopackIgnore: true */
     process.cwd(),
     env.EMAIL_OUTBOX_DIR ?? ".mail"
   )
   await mkdir(directory, { recursive: true })
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
-  const file = resolve(directory, `${id}.json`)
+  const file = resolve(/* turbopackIgnore: true */ directory, `${id}.json`)
   await writeFile(
     file,
     JSON.stringify(
@@ -199,7 +203,7 @@ export async function sendEmail(message: EmailMessage): Promise<EmailResult> {
     }
   }
 
-  if (env.NODE_ENV === "production") {
+  if (env.NODE_ENV === "production" && !env.EMAIL_OUTBOX_DIR) {
     throw new EmailNotConfiguredError()
   }
 

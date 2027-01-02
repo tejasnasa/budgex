@@ -8,10 +8,7 @@ import {
   listAccountsWithBalances,
   reconcileAccount,
 } from "@/server/services/accounts"
-import {
-  createCategory,
-  mergeCategories,
-} from "@/server/services/categories"
+import { createCategory, mergeCategories } from "@/server/services/categories"
 import {
   bulkUpdateTransactions,
   createTransaction,
@@ -23,7 +20,11 @@ import {
   updateTransaction,
 } from "@/server/services/transactions"
 
-import { createTestUser, setupTestDatabase, type TestDatabase } from "./helpers/database"
+import {
+  createTestUser,
+  setupTestDatabase,
+  type TestDatabase,
+} from "./helpers/database"
 
 let db: TestDatabase
 
@@ -246,7 +247,11 @@ describe("ledger operations", () => {
     ])
     expect(seen.size).toBe(5)
 
-    const dup = await duplicateTransaction(user.ctx, createdIds[0]!, "2026-12-16")
+    const dup = await duplicateTransaction(
+      user.ctx,
+      createdIds[0]!,
+      "2026-12-16"
+    )
     expect(dup.id).not.toBe(createdIds[0])
     expect(dup.amount).toBe(BigInt(1000))
 
@@ -254,7 +259,9 @@ describe("ledger operations", () => {
       ids: [createdIds[0]!, createdIds[1]!],
       categoryId: travel.id,
     })
-    const filtered = await queryTransactions(user.ctx, { categoryId: travel.id })
+    const filtered = await queryTransactions(user.ctx, {
+      categoryId: travel.id,
+    })
     expect(filtered.items).toHaveLength(2)
   })
 })

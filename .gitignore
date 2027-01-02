@@ -10,6 +10,7 @@ dist/
 build/
 apps/web/generated/
 .mail/
+backups/
 
 # tests
 coverage/
@@ -17,6 +18,8 @@ playwright-report/
 test-results/
 blob-report/
 apps/web/e2e/.auth/
+apps/web/e2e/.outbox/
+apps/web/e2e/.receipts/
 
 # env
 .env

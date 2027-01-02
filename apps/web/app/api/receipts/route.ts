@@ -1,7 +1,9 @@
 import { getActiveContext } from "@/server/context"
 import { toErrorResponse } from "@/server/errors"
+import { assertSameOrigin, enforceUserRateLimit } from "@/server/api/security"
 import {
   listAttachmentsForTransaction,
+  MAX_ATTACHMENT_BYTES,
   uploadAttachment,
 } from "@/server/services/attachments"
 
@@ -38,6 +40,11 @@ export async function POST(request: Request) {
     )
   }
   try {
+    assertSameOrigin(request)
+    enforceUserRateLimit(active.ctx.userId, "receipts-upload", {
+      limit: 30,
+      windowMs: 60_000,
+    })
     const formData = await request.formData()
     const transactionId = formData.get("transactionId")
     const file = formData.get("file")
@@ -47,6 +54,17 @@ export async function POST(request: Request) {
           error: {
             code: "BAD_REQUEST",
             message: "transactionId and file are required.",
+          },
+        },
+        { status: 400 }
+      )
+    }
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      return Response.json(
+        {
+          error: {
+            code: "VALIDATION_ERROR",
+            message: "File exceeds the 5 MB limit.",
           },
         },
         { status: 400 }

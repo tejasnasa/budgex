@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Offline · Budgex</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        background: #fafafa;
+        color: #18181b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          background: #09090b;
+          color: #fafafa;
+        }
+      }
+      body {
+        min-height: 100svh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      main {
+        max-width: 420px;
+        border: 2px solid currentColor;
+        padding: 28px;
+        box-shadow: 5px 5px 0 rgba(124, 58, 237, 0.35);
+      }
+      p {
+        line-height: 1.6;
+        color: #71717a;
+      }
+      a {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 10px 16px;
+        border: 1px solid currentColor;
+        color: inherit;
+        text-decoration: none;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p
+        style="
+          letter-spacing: 0.18em;
+          font-size: 11px;
+          text-transform: uppercase;
+        "
+      >
+        Budgex
+      </p>
+      <h1>You are offline</h1>
+      <p>
+        Budgex could not reach the server. Previously opened pages may still be
+        available from your browser cache. Reconnect and try again to load fresh
+        figures or save changes.
+      </p>
+      <a href="/dashboard">Try again</a>
+    </main>
+  </body>
+</html>

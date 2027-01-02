@@ -34,10 +34,7 @@ import {
   parseCalendarDate,
   updateTransaction,
 } from "@/server/services/transactions"
-import {
-  getWorkspace,
-  updateWorkspace,
-} from "@/server/services/workspaces"
+import { getWorkspace, updateWorkspace } from "@/server/services/workspaces"
 import { getDb } from "@/server/db"
 
 import {
@@ -91,9 +88,10 @@ describe("profile service", () => {
 
     const updated = await updateProfile(user.ctx, { name: "Updated Name" })
     expect(updated.name).toBe("Updated Name")
-    expect((await getDb().user.findUniqueOrThrow({ where: { id: user.user.id } })).name).toBe(
-      "Updated Name"
-    )
+    expect(
+      (await getDb().user.findUniqueOrThrow({ where: { id: user.user.id } }))
+        .name
+    ).toBe("Updated Name")
   })
 
   it("lists sessions and revokes only a session owned by the user", async () => {
@@ -109,9 +107,9 @@ describe("profile service", () => {
 
     const secondSessions = await listSessions(second.ctx)
     const foreignSessionId = secondSessions[0]!.id
-    await expect(revokeSession(first.ctx, foreignSessionId)).rejects.toBeInstanceOf(
-      NotFoundError
-    )
+    await expect(
+      revokeSession(first.ctx, foreignSessionId)
+    ).rejects.toBeInstanceOf(NotFoundError)
 
     const ownSessionId = sessions[0]!.id
     await expect(revokeSession(first.ctx, ownSessionId)).resolves.toEqual({
@@ -478,9 +476,9 @@ describe("transactions service", () => {
     expect((await listTransactions(user.ctx)).map((t) => t.id)).not.toContain(
       expense.id
     )
-    await expect(deleteTransaction(user.ctx, expense.id)).rejects.toBeInstanceOf(
-      NotFoundError
-    )
+    await expect(
+      deleteTransaction(user.ctx, expense.id)
+    ).rejects.toBeInstanceOf(NotFoundError)
     await expect(
       updateTransaction(user.ctx, expense.id, { note: "Gone" })
     ).rejects.toBeInstanceOf(NotFoundError)
@@ -639,8 +637,8 @@ describe("transactions service", () => {
     await expect(
       updateTransaction(viewer, transfer.id, { note: "Blocked" })
     ).rejects.toBeInstanceOf(ForbiddenError)
-    await expect(
-      deleteTransaction(viewer, transfer.id)
-    ).rejects.toBeInstanceOf(ForbiddenError)
+    await expect(deleteTransaction(viewer, transfer.id)).rejects.toBeInstanceOf(
+      ForbiddenError
+    )
   })
 })

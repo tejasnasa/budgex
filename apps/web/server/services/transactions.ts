@@ -518,7 +518,11 @@ export async function updateTransaction(
     const nextDate =
       input.date !== undefined ? parseCalendarDate(input.date) : existing.date
 
-    if (input.amount !== undefined && existing.type !== "ADJUSTMENT" && existing.type !== "TRANSFER") {
+    if (
+      input.amount !== undefined &&
+      existing.type !== "ADJUSTMENT" &&
+      existing.type !== "TRANSFER"
+    ) {
       if (input.amount <= BigInt(0)) {
         throw new ValidationError({
           amount: "Amount must be greater than zero.",
@@ -573,12 +577,16 @@ export async function updateTransaction(
     return tx.transaction.update({
       where: { id: existing.id },
       data: {
-        ...(input.accountId !== undefined ? { accountId: input.accountId } : {}),
+        ...(input.accountId !== undefined
+          ? { accountId: input.accountId }
+          : {}),
         ...(input.amount !== undefined
           ? { amount: nextAmount, homeAmount: nextAmount }
           : {}),
         ...(input.date !== undefined ? { date: nextDate } : {}),
-        ...(input.note !== undefined ? { note: input.note?.trim() || null } : {}),
+        ...(input.note !== undefined
+          ? { note: input.note?.trim() || null }
+          : {}),
         ...(payeeId !== undefined ? { payeeId } : {}),
         ...(input.status !== undefined ? { status: input.status } : {}),
       },

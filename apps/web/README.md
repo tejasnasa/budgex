@@ -1,21 +1,15 @@
-# Next.js template
+# Budgex web app
 
-This is a Next.js template with shadcn/ui.
+Next.js App Router website for Budgex.
 
-## Adding components
+See the root [README](../../README.md) for setup, verification, features and environment variables, and [docs/operations.md](../../docs/operations.md) for deployment, monitoring, backups and restore procedures.
 
-To add components to your app, run the following command:
+Common commands (run from the repository root):
 
 ```bash
-npx shadcn@latest add button
-```
-
-This will place the ui components in the `components` directory.
-
-## Using components
-
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button";
+pnpm --filter web dev
+pnpm --filter web db:setup
+pnpm --filter web test
+pnpm --filter web test:e2e
+pnpm verify
 ```

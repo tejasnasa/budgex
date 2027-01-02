@@ -40,26 +40,26 @@ export const STARTER_CATEGORY_GROUPS = [
   },
 ] as const
 
-export async function provisionPersonalWorkspace(
+export async function createStarterWorkspace(
   tx: Prisma.TransactionClient,
-  user: { id: string; name: string }
+  input: {
+    userId: string
+    name: string
+    isDemo?: boolean
+    onboardingCompletedAt?: Date | null
+  }
 ) {
-  const existing = await tx.member.findFirst({
-    where: { userId: user.id },
-    include: { workspace: true },
-    orderBy: { createdAt: "asc" },
-  })
-  if (existing) return existing.workspace
-
-  const displayName = user.name.trim()
+  const displayName = input.name.trim()
   const workspace = await tx.workspace.create({
     data: {
-      name: displayName ? `${displayName}'s ledger` : "Personal ledger",
+      name: displayName || "Personal ledger",
       homeCurrency: "INR",
       timezone: "Asia/Kolkata",
       monthStartDay: 1,
+      isDemo: input.isDemo ?? false,
+      onboardingCompletedAt: input.onboardingCompletedAt ?? null,
       members: {
-        create: { userId: user.id, role: "OWNER" },
+        create: { userId: input.userId, role: "OWNER" },
       },
       financialAccounts: {
         create: {
@@ -96,6 +96,68 @@ export async function provisionPersonalWorkspace(
   return workspace
 }
 
+export async function provisionPersonalWorkspace(
+  tx: Prisma.TransactionClient,
+  user: { id: string; name: string }
+) {
+  const existing = await tx.member.findFirst({
+    where: { userId: user.id, workspace: { isDemo: false } },
+    include: { workspace: true },
+    orderBy: { createdAt: "asc" },
+  })
+  if (existing) return existing.workspace
+
+  const displayName = user.name.trim()
+  return createStarterWorkspace(tx, {
+    userId: user.id,
+    name: displayName ? `${displayName}'s ledger` : "Personal ledger",
+  })
+}
+
+/**
+ * Removes workspaces after clearing records whose foreign keys restrict
+ * deletion of accounts or categories.
+ */
+export async function deleteWorkspacesByIds(
+  tx: Prisma.TransactionClient,
+  workspaceIds: string[]
+): Promise<void> {
+  if (workspaceIds.length === 0) return
+  const where = { workspaceId: { in: workspaceIds } }
+  await tx.transaction.deleteMany({ where })
+  await tx.recurringRule.deleteMany({ where })
+  await tx.goal.deleteMany({ where })
+  await tx.workspace.deleteMany({ where: { id: { in: workspaceIds } } })
+}
+
+export interface WorkspaceListItem {
+  id: string
+  name: string
+  isDemo: boolean
+  role: "OWNER" | "EDITOR" | "VIEWER"
+}
+
+export async function listUserWorkspaces(
+  userId: string
+): Promise<WorkspaceListItem[]> {
+  const rows = await getDb().member.findMany({
+    where: { userId },
+    orderBy: { createdAt: "asc" },
+    select: {
+      role: true,
+      workspace: { select: { id: true, name: true, isDemo: true } },
+    },
+  })
+  return rows
+    .map((row) => ({
+      id: row.workspace.id,
+      name: row.workspace.name,
+      isDemo: row.workspace.isDemo,
+      role: row.role,
+    }))
+    .sort((a, b) => Number(a.isDemo) - Number(b.isDemo))
+}
+
 export async function getWorkspace(ctx: ServiceContext) {
   const workspace = await getWorkspaceById(ctx)
   return workspace
@@ -124,14 +186,17 @@ export async function updateWorkspace(
   input: UpdateWorkspaceInput
 ) {
   if (ctx.role !== "OWNER") {
-    throw new ForbiddenError("Only the workspace owner can change these settings.")
+    throw new ForbiddenError(
+      "Only the workspace owner can change these settings."
+    )
   }
 
   const data: Prisma.WorkspaceUpdateManyMutationInput = {}
   if (input.name !== undefined) data.name = input.name
   if (input.homeCurrency !== undefined) data.homeCurrency = input.homeCurrency
   if (input.timezone !== undefined) data.timezone = input.timezone
-  if (input.monthStartDay !== undefined) data.monthStartDay = input.monthStartDay
+  if (input.monthStartDay !== undefined)
+    data.monthStartDay = input.monthStartDay
 
   const result = await getDb().workspace.updateMany({
     where: {

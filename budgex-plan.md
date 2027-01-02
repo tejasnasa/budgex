@@ -313,7 +313,7 @@ budgex/
 │   ├── core/                     pure TypeScript: Zod schemas, money, dates, budget and forecast maths
 │   ├── api-client/               typed fetch client for /api/v1
 │   └── tokens/                   theme values, shared by web and mobile
-├── legacy/                       the current app, removed in Phase 11
+├── legacy/                       the current app
 ├── plan.md
 └── turbo.json
 ```
@@ -785,7 +785,7 @@ Each phase is one or more pull requests, and leaves the app working.
 5. Performance and accessibility pass, including a manual screen reader check.
 6. Backups, with a practiced restore. Monitoring and alerts.
 7. Launch. Keep the old database read-only for 30 days, then retire it.
-8. Rewrite the README to match what exists, and remove `legacy/`. Keep the MIT licence and credit to the original author, Tejas.
+8. Rewrite the README to match what exists. Keep the MIT licence and credit to the original author, Tejas.
 
 **Tests**
 

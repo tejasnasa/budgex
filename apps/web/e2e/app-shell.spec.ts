@@ -1,3 +1,7 @@
+import { mkdirSync } from "node:fs"
+import { dirname } from "node:path"
+import { fileURLToPath } from "node:url"
+
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
@@ -65,7 +69,10 @@ test.describe("desktop shell", () => {
 
   test("privacy mode hides every amount on the dashboard", async ({ page }) => {
     await page.goto("/dashboard")
-    const amountLocator = page.locator("main").getByText(/₹[\d,]+(?:\.\d{2})?/).first()
+    const amountLocator = page
+      .locator("main")
+      .getByText(/₹[\d,]+(?:\.\d{2})?/)
+      .first()
     await expect(amountLocator).toBeVisible()
     const visibleAmount = (await amountLocator.textContent())?.trim() ?? ""
     expect(visibleAmount.length).toBeGreaterThan(1)
@@ -75,7 +82,9 @@ test.describe("desktop shell", () => {
       .getByRole("button", { name: "Hide amounts" })
       .click()
 
-    await expect(page.locator("main").getByText(/₹[\d,]+(?:\.\d{2})?/)).toHaveCount(0)
+    await expect(
+      page.locator("main").getByText(/₹[\d,]+(?:\.\d{2})?/)
+    ).toHaveCount(0)
     await expect(page.getByText("Amount hidden").first()).toBeAttached()
 
     await page
@@ -144,7 +153,7 @@ test.describe("phone shell", () => {
 test.describe("screens, themes and accessibility", () => {
   test("transactions filters work on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 })
-    await page.goto("/transactions")
+    await page.goto("/transactions", { waitUntil: "networkidle" })
     await expect(page.getByText(/transactions · net/)).toBeVisible()
 
     await page.getByLabel("Search").fill("nothing matches this")
@@ -178,9 +187,10 @@ test.describe("screens, themes and accessibility", () => {
         for (const href of ["/dashboard", "/transactions"]) {
           await page.goto(href, { waitUntil: "networkidle" })
           const results = await new AxeBuilder({ page }).analyze()
-          expect(results.violations, `${href} in ${theme} at ${width}px`).toEqual(
-            []
-          )
+          expect(
+            results.violations,
+            `${href} in ${theme} at ${width}px`
+          ).toEqual([])
         }
 
         await context.close()
@@ -190,7 +200,12 @@ test.describe("screens, themes and accessibility", () => {
 
   test("saves screenshots at three widths in both themes", async ({
     browser,
+    browserName,
   }) => {
+    test.skip(
+      browserName !== "chromium",
+      "Screenshots are captured in Chromium."
+    )
     test.setTimeout(180_000)
     const widths = [360, 768, 1440]
 
@@ -219,8 +234,16 @@ test.describe("screens, themes and accessibility", () => {
             width,
             height: Math.max(baseHeight, height),
           })
+          const screenshotPath = fileURLToPath(
+            new URL(
+              `./screenshots/${name}-${width}-${theme}.png`,
+              import.meta.url
+            )
+          )
+          mkdirSync(dirname(screenshotPath), { recursive: true })
           await page.screenshot({
-            path: `e2e/screenshots/${name}-${width}-${theme}.png`,
+            path: screenshotPath,
+            animations: "disabled",
           })
         }
 

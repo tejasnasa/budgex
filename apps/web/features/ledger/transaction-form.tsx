@@ -15,12 +15,7 @@ import {
   createTransferAction,
   updateTransactionAction,
 } from "./actions"
-import type {
-  AccountDto,
-  CategoryDto,
-  PayeeDto,
-  TransactionDto,
-} from "./types"
+import type { AccountDto, CategoryDto, PayeeDto, TransactionDto } from "./types"
 
 type EntryMode = "EXPENSE" | "INCOME" | "TRANSFER"
 
@@ -45,7 +40,9 @@ interface TransactionFormDialogProps {
 
 export function TransactionFormDialog(props: TransactionFormDialogProps) {
   if (!props.open) return null
-  const formKey = props.editing ? `edit-${props.editing.id}` : `new-${props.today}`
+  const formKey = props.editing
+    ? `edit-${props.editing.id}`
+    : `new-${props.today}`
   return <TransactionFormContent key={formKey} {...props} />
 }
 
@@ -79,17 +76,16 @@ function TransactionFormContent({
     )
   })
   const [toAccountId, setToAccountId] = React.useState(() => {
-    const first =
-      editing?.accountId ??
-      accounts[0]?.id ??
-      ""
+    const first = editing?.accountId ?? accounts[0]?.id ?? ""
     return accounts.find((a) => a.id !== first)?.id ?? first
   })
   const [amount, setAmount] = React.useState<number | null>(() =>
     editing ? Math.abs(editing.amount) : null
   )
   const [date, setDate] = React.useState(() => editing?.date ?? today)
-  const [payeeName, setPayeeName] = React.useState(() => editing?.payeeName ?? "")
+  const [payeeName, setPayeeName] = React.useState(
+    () => editing?.payeeName ?? ""
+  )
   const [note, setNote] = React.useState(() => editing?.note ?? "")
   const [tagsText, setTagsText] = React.useState(() =>
     editing ? editing.tags.map((t) => t.name).join(", ") : ""
@@ -131,7 +127,8 @@ function TransactionFormContent({
     [categories, mode]
   )
 
-  const selectedAccount = accounts.find((a) => a.id === accountId) ?? accounts[0]
+  const selectedAccount =
+    accounts.find((a) => a.id === accountId) ?? accounts[0]
   const activeCurrency = selectedAccount?.currency ?? "INR"
 
   function changeMode(nextMode: EntryMode) {
@@ -153,7 +150,10 @@ function TransactionFormContent({
     const firstCat = filteredCategories[0]?.id ?? ""
     setSplits((prev) => [
       ...prev,
-      { categoryId: firstCat, amount: splitRemaining > 0 ? splitRemaining : null },
+      {
+        categoryId: firstCat,
+        amount: splitRemaining > 0 ? splitRemaining : null,
+      },
     ])
   }
 
@@ -200,7 +200,8 @@ function TransactionFormContent({
         }))
       : [
           {
-            categoryId: splits[0]?.categoryId ?? filteredCategories[0]?.id ?? "",
+            categoryId:
+              splits[0]?.categoryId ?? filteredCategories[0]?.id ?? "",
             amount,
           },
         ]
@@ -246,7 +247,10 @@ function TransactionFormContent({
     if (typeof window !== "undefined") {
       if (accountId) window.localStorage.setItem(LAST_ACCOUNT_KEY, accountId)
       if (finalSplits[0]?.categoryId) {
-        window.localStorage.setItem(LAST_CATEGORY_KEY, finalSplits[0].categoryId)
+        window.localStorage.setItem(
+          LAST_CATEGORY_KEY,
+          finalSplits[0].categoryId
+        )
       }
     }
 
@@ -442,7 +446,9 @@ function TransactionFormContent({
                   onChange={(e) =>
                     setSplits((prev) =>
                       prev.map((item, idx) =>
-                        idx === index ? { ...item, categoryId: e.target.value } : item
+                        idx === index
+                          ? { ...item, categoryId: e.target.value }
+                          : item
                       )
                     )
                   }

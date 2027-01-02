@@ -3,7 +3,9 @@ import { formatCalendarDate, serializeCsv } from "@budgex/core"
 import type { ServiceContext } from "@/server/context"
 import { getDb } from "@/server/db"
 
-export async function exportTransactionsCsv(ctx: ServiceContext): Promise<string> {
+export async function exportTransactionsCsv(
+  ctx: ServiceContext
+): Promise<string> {
   const rows = await getDb().transaction.findMany({
     where: { workspaceId: ctx.workspaceId, deletedAt: null },
     include: {
@@ -15,7 +17,17 @@ export async function exportTransactionsCsv(ctx: ServiceContext): Promise<string
   })
 
   return serializeCsv(
-    ["Date", "Type", "Account", "Payee", "Categories", "AmountMinor", "Currency", "Note", "Status"],
+    [
+      "Date",
+      "Type",
+      "Account",
+      "Payee",
+      "Categories",
+      "AmountMinor",
+      "Currency",
+      "Note",
+      "Status",
+    ],
     rows.map((tx) => [
       formatCalendarDate(tx.date),
       tx.type,
@@ -30,7 +42,9 @@ export async function exportTransactionsCsv(ctx: ServiceContext): Promise<string
   )
 }
 
-export async function exportWorkspaceJson(ctx: ServiceContext): Promise<string> {
+export async function exportWorkspaceJson(
+  ctx: ServiceContext
+): Promise<string> {
   const db = getDb()
   const [
     workspace,

@@ -69,9 +69,7 @@ describe("transactional email", () => {
     expect(verification.subject).toBe("Verify your Budgex email")
     expect(verification.html).not.toContain("<script>")
     expect(verification.html).toContain("&lt;script&gt;")
-    expect(verification.html).toContain(
-      "https://budgex.test/verify?token=abc"
-    )
+    expect(verification.html).toContain("https://budgex.test/verify?token=abc")
     expect(verification.text).toContain("https://budgex.test/verify?token=abc")
 
     const reset = renderPasswordResetEmail("", "https://budgex.test/reset")
@@ -119,7 +117,9 @@ describe("transactional email", () => {
 
   it("refuses to send production email without Resend configured", async () => {
     const previousResendKey = process.env.RESEND_API_KEY
+    const previousOutboxDir = process.env.EMAIL_OUTBOX_DIR
     delete process.env.RESEND_API_KEY
+    delete process.env.EMAIL_OUTBOX_DIR
     setNodeEnv("production")
     resetEnvCache()
     try {
@@ -134,6 +134,9 @@ describe("transactional email", () => {
     } finally {
       if (previousResendKey !== undefined) {
         process.env.RESEND_API_KEY = previousResendKey
+      }
+      if (previousOutboxDir !== undefined) {
+        process.env.EMAIL_OUTBOX_DIR = previousOutboxDir
       }
       setNodeEnv(originalNodeEnv)
       resetEnvCache()
@@ -159,9 +162,21 @@ describe("Resend webhook handling", () => {
     })
 
     expect(
-      verifyResendWebhook({ payload, headers, secret, now: Number(timestamp) * 1000 })
+      verifyResendWebhook({
+        payload,
+        headers,
+        secret,
+        now: Number(timestamp) * 1000,
+      })
     ).toBe(true)
-    expect(verifyResendWebhook({ payload, headers, secret: "whsec_", now: Number(timestamp) * 1000 })).toBe(false)
+    expect(
+      verifyResendWebhook({
+        payload,
+        headers,
+        secret: "whsec_",
+        now: Number(timestamp) * 1000,
+      })
+    ).toBe(false)
     expect(
       verifyResendWebhook({
         payload,

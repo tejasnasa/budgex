@@ -8,6 +8,7 @@ import {
 
 import "./globals.css"
 import { PrivacyProvider } from "@/components/privacy-provider"
+import { ServiceWorkerRegister } from "@/components/service-worker-register"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
@@ -30,12 +31,31 @@ const fontSans = Geist({
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  preload: false,
 })
 
 export const metadata: Metadata = {
-  title: "Budgex",
+  metadataBase: new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000"),
+  title: {
+    default: "Budgex",
+    template: "%s · Budgex",
+  },
   description:
     "Personal budget tracker: record money in and out, see where it goes, and save toward goals.",
+  applicationName: "Budgex",
+  openGraph: {
+    title: "Budgex — a clear personal finance ledger",
+    description:
+      "Track spending, plan budgets and bills, grow savings goals and ask questions about your money in plain language.",
+    type: "website",
+    siteName: "Budgex",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Budgex — a clear personal finance ledger",
+    description:
+      "Track spending, plan budgets and bills, grow savings goals and ask questions about your money in plain language.",
+  },
 }
 
 export default function RootLayout({
@@ -59,6 +79,7 @@ export default function RootLayout({
         <ThemeProvider>
           <PrivacyProvider>{children}</PrivacyProvider>
         </ThemeProvider>
+        <ServiceWorkerRegister />
       </body>
     </html>
   )

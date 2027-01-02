@@ -52,7 +52,9 @@ function SignUpForm() {
             required
             defaultValue={state.values?.name ?? ""}
             aria-invalid={Boolean(state.fields?.name)}
-            aria-describedby={state.fields?.name ? "signup-name-error" : undefined}
+            aria-describedby={
+              state.fields?.name ? "signup-name-error" : undefined
+            }
             placeholder="Your name"
           />
           {state.fields?.name ? (
@@ -95,7 +97,10 @@ function SignUpForm() {
             aria-describedby="signup-password-hint"
             placeholder="At least 8 characters"
           />
-          <p id="signup-password-hint" className="text-xs text-muted-foreground">
+          <p
+            id="signup-password-hint"
+            className="text-xs text-muted-foreground"
+          >
             {state.fields?.password ?? "Use 8 characters or more."}
           </p>
         </div>

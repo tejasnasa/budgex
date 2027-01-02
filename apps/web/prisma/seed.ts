@@ -10,6 +10,10 @@ loadDotenv({
   quiet: true,
 })
 
+// The demo account is local-only; never send its verification mail through a
+// live provider.
+delete process.env.RESEND_API_KEY
+
 const DEMO_EMAIL = "demo@example.com"
 const DEMO_PASSWORD = "BudgexDemo!2026"
 const DEMO_NAME = "Demo Ledger"
@@ -18,12 +22,9 @@ async function seedDatabase(): Promise<{ createdUser: boolean }> {
   // Imported after dotenv so the validated environment sees the root .env.
   const { getAuth } = await import("../server/auth")
   const { getDb, disconnectDb } = await import("../server/db")
-  const { createTransaction } = await import(
-    "../server/services/transactions"
-  )
-  const { provisionPersonalWorkspace } = await import(
-    "../server/services/workspaces"
-  )
+  const { createTransaction } = await import("../server/services/transactions")
+  const { provisionPersonalWorkspace } =
+    await import("../server/services/workspaces")
 
   const db = getDb()
   let createdUser = false
@@ -61,6 +62,13 @@ async function seedDatabase(): Promise<{ createdUser: boolean }> {
     (await db.$transaction((tx) =>
       provisionPersonalWorkspace(tx, { id: user.id, name: user.name })
     ))
+
+  if (!workspace.onboardingCompletedAt) {
+    await db.workspace.update({
+      where: { id: workspace.id },
+      data: { onboardingCompletedAt: new Date() },
+    })
+  }
 
   const ctx = {
     userId: user.id,

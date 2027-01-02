@@ -107,7 +107,10 @@ export function TransactionsClient({
 
   const [formOpen, setFormOpen] = React.useState(false)
   const [editing, setEditing] = React.useState<TransactionDto | null>(null)
-  const [undoItem, setUndoItem] = React.useState<{ id: string; label: string } | null>(null)
+  const [undoItem, setUndoItem] = React.useState<{
+    id: string
+    label: string
+  } | null>(null)
 
   const [savingView, setSavingView] = React.useState(false)
   const [viewName, setViewName] = React.useState("")
@@ -175,7 +178,11 @@ export function TransactionsClient({
             splits: Array<{
               id: string
               categoryId: string
-              category: { name: string; icon: string | null; color: string | null }
+              category: {
+                name: string
+                icon: string | null
+                color: string | null
+              }
               amount: number
             }>
             tags: Array<{ tag: { id: string; name: string } }>
@@ -210,9 +217,7 @@ export function TransactionsClient({
         setExtraState((prev) => ({
           baseKey: initialItems,
           items:
-            prev.baseKey === initialItems
-              ? [...prev.items, ...mapped]
-              : mapped,
+            prev.baseKey === initialItems ? [...prev.items, ...mapped] : mapped,
           nextCursor: data.nextCursor,
           hasMore: data.hasMore,
         }))
@@ -363,6 +368,8 @@ export function TransactionsClient({
       </div>
 
       <form
+        method="get"
+        action="/transactions"
         onSubmit={applyCurrentFilters}
         className="flex flex-col gap-3 border border-border bg-card p-4"
       >
@@ -376,6 +383,7 @@ export function TransactionsClient({
               />
               <Input
                 id="filter-search"
+                name="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Payee, note, tag..."
@@ -388,6 +396,7 @@ export function TransactionsClient({
             <Label htmlFor="filter-account">Account</Label>
             <select
               id="filter-account"
+              name="accountId"
               value={accountId}
               onChange={(e) => {
                 setAccountId(e.target.value)
@@ -411,6 +420,7 @@ export function TransactionsClient({
             <Label htmlFor="filter-category">Category</Label>
             <select
               id="filter-category"
+              name="categoryId"
               value={categoryId}
               onChange={(e) => {
                 setCategoryId(e.target.value)
@@ -436,6 +446,7 @@ export function TransactionsClient({
             <Label htmlFor="filter-type">Type</Label>
             <select
               id="filter-type"
+              name="type"
               value={type}
               onChange={(e) => {
                 setType(e.target.value)
@@ -463,6 +474,7 @@ export function TransactionsClient({
               </Label>
               <Input
                 id="filter-from"
+                name="dateFrom"
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
@@ -475,6 +487,7 @@ export function TransactionsClient({
               </Label>
               <Input
                 id="filter-to"
+                name="dateTo"
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
@@ -488,6 +501,7 @@ export function TransactionsClient({
                 </Label>
                 <select
                   id="filter-tag"
+                  name="tagId"
                   value={tagId}
                   onChange={(e) => setTagId(e.target.value)}
                   className="h-8 border border-input bg-background px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"

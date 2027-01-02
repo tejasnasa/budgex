@@ -15,8 +15,8 @@
     "verify": "turbo run lint typecheck test build",
     "test:e2e": "pnpm --filter web test:e2e",
     "env:example": "pnpm --filter web env:example",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format": "pnpm --filter web format",
+    "format:check": "pnpm --filter web format:check"
   },
   "devDependencies": {
     "prettier": "3.10.3",

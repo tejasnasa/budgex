@@ -33,6 +33,7 @@ const values = z.object({
   DEEPSEEK_MODEL: z.string().default("deepseek-flash"),
   DAILY_JOB_SECRET: z.string().optional(),
   RECEIPTS_DIR: z.string().optional(),
+  RECEIPTS_STORAGE: z.enum(["local", "database"]).optional(),
   NODE_ENV: z
     .enum(["development", "test", "production"])
     .default("development"),

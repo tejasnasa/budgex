@@ -119,9 +119,7 @@ describe("auth lifecycle", () => {
       { cookie: sessionCookie }
     )
     expect(signOutResponse.status).toBe(200)
-    expect(
-      await prisma.session.count({ where: { userId: user.id } })
-    ).toBe(0)
+    expect(await prisma.session.count({ where: { userId: user.id } })).toBe(0)
   })
 
   it("rejects a duplicate email with a field error and creates no second workspace", async () => {

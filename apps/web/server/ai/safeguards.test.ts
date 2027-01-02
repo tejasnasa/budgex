@@ -17,21 +17,57 @@ describe("AI safeguards", () => {
   })
 
   it("verifies numbers against allowed computed set", () => {
-    expect(verifyGroundedNumbers("You spent 1,250 across 3 items.", [1250, 3]).ok).toBe(true)
+    expect(
+      verifyGroundedNumbers("You spent 1,250 across 3 items.", [1250, 3]).ok
+    ).toBe(true)
     const bad = verifyGroundedNumbers("You spent 9,999 this month.", [1250])
     expect(bad.ok).toBe(false)
   })
 
   it("detects duplicate and outlier transactions", () => {
     const flags = detectTransactionOutliers([
-      { id: "1", date: "2026-12-01", payee: "Coffee", amountMinor: 20000, categoryName: "Food" },
-      { id: "2", date: "2026-12-01", payee: "Coffee", amountMinor: 20000, categoryName: "Food" },
-      { id: "3", date: "2026-12-02", payee: "Lunch", amountMinor: 25000, categoryName: "Food" },
-      { id: "4", date: "2026-12-03", payee: "Dinner", amountMinor: 30000, categoryName: "Food" },
-      { id: "5", date: "2026-12-04", payee: "Banquet", amountMinor: 150000, categoryName: "Food" },
+      {
+        id: "1",
+        date: "2026-12-01",
+        payee: "Coffee",
+        amountMinor: 20000,
+        categoryName: "Food",
+      },
+      {
+        id: "2",
+        date: "2026-12-01",
+        payee: "Coffee",
+        amountMinor: 20000,
+        categoryName: "Food",
+      },
+      {
+        id: "3",
+        date: "2026-12-02",
+        payee: "Lunch",
+        amountMinor: 25000,
+        categoryName: "Food",
+      },
+      {
+        id: "4",
+        date: "2026-12-03",
+        payee: "Dinner",
+        amountMinor: 30000,
+        categoryName: "Food",
+      },
+      {
+        id: "5",
+        date: "2026-12-04",
+        payee: "Banquet",
+        amountMinor: 150000,
+        categoryName: "Food",
+      },
     ])
-    expect(flags.some((f) => f.kind === "DUPLICATE" && f.transactionId === "2")).toBe(true)
-    expect(flags.some((f) => f.kind === "OUTLIER" && f.transactionId === "5")).toBe(true)
+    expect(
+      flags.some((f) => f.kind === "DUPLICATE" && f.transactionId === "2")
+    ).toBe(true)
+    expect(
+      flags.some((f) => f.kind === "OUTLIER" && f.transactionId === "5")
+    ).toBe(true)
   })
 
   it("parses quick entry deterministically", () => {

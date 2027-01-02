@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { requireActiveContext } from "@/server/page-auth"
@@ -26,5 +27,13 @@ export async function completeOnboardingAction(input: {
 export async function deleteAccountAction(confirmationText: string) {
   const { ctx } = await requireActiveContext()
   await deleteUserAccount(ctx, confirmationText)
+  const store = await cookies()
+  for (const cookie of store.getAll()) {
+    if (cookie.name.startsWith("better-auth")) {
+      store.delete(cookie.name)
+    }
+  }
+  store.delete("budgex_workspace")
+  revalidatePath("/", "layout")
   redirect("/")
 }

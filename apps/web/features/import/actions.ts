@@ -74,7 +74,10 @@ export async function undoImportBatchAction(
     const ctx = await requireCtx()
     const result = await undoImportBatch(ctx, batchId)
     revalidateData()
-    return { ok: true, data: { removedTransactions: result.removedTransactions } }
+    return {
+      ok: true,
+      data: { removedTransactions: result.removedTransactions },
+    }
   } catch (error) {
     return handleError(error)
   }

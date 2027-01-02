@@ -5,7 +5,11 @@ import * as CalendarPrimitive from "@ui-sdk/react/calendar"
 import { cn } from "cn"
 
 import { buttonVariants, type Button } from "@/components/ui/button"
-import { RiArrowLeftSLine, RiArrowRightSLine, RiArrowDownSLine } from "@remixicon/react"
+import {
+  RiArrowLeftSLine,
+  RiArrowRightSLine,
+  RiArrowDownSLine,
+} from "@remixicon/react"
 
 function Calendar({
   className,

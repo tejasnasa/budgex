@@ -54,6 +54,8 @@ export async function setupTestDatabase(): Promise<TestDatabase> {
     process.env.SESSION_SECRET = "test-session-secret-at-least-32-characters"
   }
   process.env.BETTER_AUTH_URL = "http://localhost:3000"
+  // Integration tests use the deterministic outbox, never a live provider.
+  delete process.env.RESEND_API_KEY
   ;(process.env as Record<string, string | undefined>).NODE_ENV = "test"
 
   const base = baseDatabaseUrl()
@@ -91,6 +93,7 @@ export async function setupTestDatabase(): Promise<TestDatabase> {
 
   process.env.DATABASE_URL = url
   process.env.EMAIL_OUTBOX_DIR = outboxDir
+  process.env.RECEIPTS_DIR = join(outboxDir, "receipts")
   resetEnvCache()
   resetAuthCache()
   await disconnectDb()
@@ -98,7 +101,9 @@ export async function setupTestDatabase(): Promise<TestDatabase> {
   async function readOutbox(): Promise<OutboxEmail[]> {
     let files: string[] = []
     try {
-      files = (await readdir(outboxDir)).filter((file) => file.endsWith(".json"))
+      files = (await readdir(outboxDir)).filter((file) =>
+        file.endsWith(".json")
+      )
     } catch {
       return []
     }
@@ -174,8 +179,8 @@ export function readCookieHeader(response: Response): string {
   const setCookies: string[] =
     typeof response.headers.getSetCookie === "function"
       ? response.headers.getSetCookie()
-      : [response.headers.get("set-cookie")].filter(
-          (value): value is string => Boolean(value)
+      : [response.headers.get("set-cookie")].filter((value): value is string =>
+          Boolean(value)
         )
   return setCookies
     .flatMap((value) => value.split(/,(?=\s*[A-Za-z0-9_-]+=)/))

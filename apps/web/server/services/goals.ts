@@ -212,7 +212,9 @@ export async function updateGoal(
         ? { targetAmount: input.targetAmount }
         : {}),
       ...(input.deadline !== undefined
-        ? { deadline: input.deadline ? parseCalendarDate(input.deadline) : null }
+        ? {
+            deadline: input.deadline ? parseCalendarDate(input.deadline) : null,
+          }
         : {}),
       ...(input.status !== undefined ? { status: input.status } : {}),
       ...(input.plannedMonthly !== undefined

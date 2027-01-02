@@ -10,6 +10,7 @@ export async function getProfile(ctx: ServiceContext) {
       name: true,
       email: true,
       emailVerified: true,
+      twoFactorEnabled: true,
       image: true,
       createdAt: true,
       updatedAt: true,
@@ -52,4 +53,27 @@ export async function revokeSession(ctx: ServiceContext, sessionId: string) {
   })
   if (result.count === 0) throw new NotFoundError("Session not found.")
   return { id: sessionId, revoked: true }
+}
+
+export async function listPasskeys(ctx: ServiceContext) {
+  return getDb().passkey.findMany({
+    where: { userId: ctx.userId },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      createdAt: true,
+      deviceType: true,
+      backedUp: true,
+      transports: true,
+    },
+  })
+}
+
+export async function deletePasskey(ctx: ServiceContext, passkeyId: string) {
+  const result = await getDb().passkey.deleteMany({
+    where: { id: passkeyId, userId: ctx.userId },
+  })
+  if (result.count === 0) throw new NotFoundError("Passkey not found.")
+  return { id: passkeyId, deleted: true }
 }

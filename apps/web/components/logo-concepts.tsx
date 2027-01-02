@@ -26,10 +26,7 @@ function FolioMark() {
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <path
-        d="M42 14l10 10h-10z"
-        style={{ fill: "var(--primary)" }}
-      />
+      <path d="M42 14l10 10h-10z" style={{ fill: "var(--primary)" }} />
       <path
         d="M26 28v25"
         fill="none"
@@ -118,7 +115,12 @@ function CardStackMark() {
           style={{ fill: "var(--primary)", stroke: "var(--foreground)" }}
           strokeWidth="2"
         />
-        <circle cx="20" cy="22.5" r="4" style={{ fill: "var(--primary-foreground)" }} />
+        <circle
+          cx="20"
+          cy="22.5"
+          r="4"
+          style={{ fill: "var(--primary-foreground)" }}
+        />
         <path
           d="M28 19h16M28 26h11"
           fill="none"

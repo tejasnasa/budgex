@@ -134,7 +134,8 @@ export async function getReportsOverview(
     return dates.map((date) => ({
       id: rule.id,
       date,
-      type: (rule.type === "INCOME" ? "INCOME" : "EXPENSE") as "INCOME" | "EXPENSE",
+      type: (rule.type === "INCOME" ? "INCOME" : "EXPENSE") as
+        "INCOME" | "EXPENSE",
       amount: rule.amount,
       label: rule.name,
     }))
@@ -149,7 +150,9 @@ export async function getReportsOverview(
   })
 
   // Year in review summary
-  const yearSamples = samples.filter((s) => s.date >= yearStart && s.date <= today)
+  const yearSamples = samples.filter(
+    (s) => s.date >= yearStart && s.date <= today
+  )
   const yearIncome = yearSamples
     .filter((s) => s.type === "INCOME")
     .reduce((sum, s) => sum + s.homeAmount, BigInt(0))

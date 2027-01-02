@@ -49,7 +49,11 @@ export async function markNotificationRead(
   notificationId: string
 ) {
   await getDb().notification.updateMany({
-    where: { id: notificationId, userId: ctx.userId, workspaceId: ctx.workspaceId },
+    where: {
+      id: notificationId,
+      userId: ctx.userId,
+      workspaceId: ctx.workspaceId,
+    },
     data: { readAt: new Date() },
   })
   return { ok: true }

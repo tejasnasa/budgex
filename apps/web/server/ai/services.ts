@@ -32,7 +32,11 @@ export async function getAiStatus(ctx: ServiceContext) {
 
 export async function setAiEnabled(ctx: ServiceContext, enabled: boolean) {
   if (ctx.role !== "OWNER") {
-    throw new AppError("FORBIDDEN", 403, "Only workspace owners can change AI settings.")
+    throw new AppError(
+      "FORBIDDEN",
+      403,
+      "Only workspace owners can change AI settings."
+    )
   }
   await getDb().workspace.update({
     where: { id: ctx.workspaceId },
@@ -80,7 +84,12 @@ export async function parseQuickEntry(
   }
   return {
     source: "fallback" as const,
-    draft: parseQuickEntryDeterministic(text, todayIso, accountNames, categoryNames),
+    draft: parseQuickEntryDeterministic(
+      text,
+      todayIso,
+      accountNames,
+      categoryNames
+    ),
   }
 }
 
@@ -197,7 +206,7 @@ export async function askBudgex(ctx: ServiceContext, question: string) {
   const ai = await callDeepSeekJson(ctx, {
     feature: "ask_budgex",
     systemPrompt:
-      "You are Budgex, a personal finance assistant. Answer concisely in JSON { \"answer\": string }. Only cite numbers from the provided facts JSON.",
+      'You are Budgex, a personal finance assistant. Answer concisely in JSON { "answer": string }. Only cite numbers from the provided facts JSON.',
     userPrompt: JSON.stringify({ question: trimmed, facts }),
     schema: askAnswerSchema,
   })
@@ -222,7 +231,9 @@ export async function askBudgex(ctx: ServiceContext, question: string) {
       )
     }
     if (facts.outliers.length > 0) {
-      parts.push(`Flagged ${facts.outliers.length} unusual or duplicate entries.`)
+      parts.push(
+        `Flagged ${facts.outliers.length} unusual or duplicate entries.`
+      )
     }
     answer = parts.join(" ")
   }

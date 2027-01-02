@@ -1,5 +1,8 @@
 import { getActiveContext } from "@/server/context"
-import { exportTransactionsCsv, exportWorkspaceJson } from "@/server/services/exports"
+import {
+  exportTransactionsCsv,
+  exportWorkspaceJson,
+} from "@/server/services/exports"
 
 export async function GET(
   request: Request,
@@ -7,10 +10,15 @@ export async function GET(
 ) {
   const active = await getActiveContext(request.headers)
   if (!active) {
-    return new Response(JSON.stringify({ error: { code: "UNAUTHORIZED", message: "Sign in required." } }), {
-      status: 401,
-      headers: { "content-type": "application/json" },
-    })
+    return new Response(
+      JSON.stringify({
+        error: { code: "UNAUTHORIZED", message: "Sign in required." },
+      }),
+      {
+        status: 401,
+        headers: { "content-type": "application/json" },
+      }
+    )
   }
 
   const { format } = await context.params
@@ -35,8 +43,13 @@ export async function GET(
     })
   }
 
-  return new Response(JSON.stringify({ error: { code: "NOT_FOUND", message: "Unsupported export format." } }), {
-    status: 404,
-    headers: { "content-type": "application/json" },
-  })
+  return new Response(
+    JSON.stringify({
+      error: { code: "NOT_FOUND", message: "Unsupported export format." },
+    }),
+    {
+      status: 404,
+      headers: { "content-type": "application/json" },
+    }
+  )
 }
